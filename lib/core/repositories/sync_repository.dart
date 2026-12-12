@@ -1,12 +1,9 @@
-import 'dart:convert';
-import 'dart:math';
-
-import 'package:crypto/crypto.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../constants/app_constants.dart';
 import '../services/preferences_service.dart';
 import '../services/sync_service.dart';
+import '../utils/password_hasher.dart';
 
 /// Kết quả của một lần đồng bộ danh mục mẫu.
 class SyncResult {
@@ -157,14 +154,15 @@ class SyncRepository {
     );
     if (existing.isNotEmpty) return false;
 
-    final salt = _generateSalt();
-    final passwordHash = _hashPassword(AppConstants.demoDefaultPassword, salt);
+    final passwordHash = PasswordHasher.hashPassword(
+      AppConstants.demoDefaultPassword,
+    );
 
     await txn.insert('users', {
       'id': userId,
       'email': email,
-      'password_hash': passwordHash,
-      'password_salt': salt,
+      'password_hash': passwordHash.hash,
+      'password_salt': passwordHash.salt,
       'full_name': user['full_name'] ?? email,
       'role': user['role'] ?? AppConstants.roleStudent,
       'department': user['department'] ?? '',
@@ -205,16 +203,5 @@ class SyncRepository {
     }
 
     return true;
-  }
-
-  String _generateSalt() {
-    final random = Random.secure();
-    final bytes = List<int>.generate(16, (_) => random.nextInt(256));
-    return base64UrlEncode(bytes);
-  }
-
-  String _hashPassword(String password, String salt) {
-    final bytes = utf8.encode('$salt:$password');
-    return sha256.convert(bytes).toString();
   }
 }

@@ -67,7 +67,7 @@ Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại
   - Kiến thức đề cương: Make HTTP requests
   - Xong khi: Lần đầu mở app tải được dữ liệu mẫu vào SQLite; khi mất mạng vẫn dùng được dữ liệu cũ hoặc báo lỗi kèm nút thử lại.
   - Phụ thuộc: M1-02, M1-03
-- [ ] M1-05 | Tiện ích băm mật khẩu và validator dùng chung (làm ngay được)
+- [x] M1-05 | Tiện ích băm mật khẩu và validator dùng chung (làm ngay được) (xong 12/12/2026, Khoa)
   - Làm gì: Viết hàm băm SHA-256 kèm salt ngẫu nhiên bằng `crypto` và các validator kiểm tra email, mật khẩu, trường bắt buộc.
   - File chính: `lib/core/utils/password_hasher.dart`, `lib/core/utils/validators.dart`, `test/core/validators_test.dart`
   - Kiến thức đề cương: Build a form with validation
