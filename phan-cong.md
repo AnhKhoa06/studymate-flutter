@@ -79,7 +79,7 @@ Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại
   - Kiến thức đề cương: Use ChangeNotifier to update app state, Simple app state management
   - Xong khi: Đổi theme cập nhật toàn app ngay lập tức và giữ nguyên lựa chọn sau khi tải lại trang Chrome.
   - Phụ thuộc: M1-03
-- [ ] M1-07 | AuthRepository và AuthViewModel
+- [x] M1-07 | AuthRepository và AuthViewModel (xong 12/12/2026, Khoa)
   - Làm gì: Cài đặt đăng ký, đăng nhập (mật khẩu mặc định `StudyMate@2026` cho tài khoản mẫu), giữ phiên, đăng xuất và kiểm tra phân quyền.
   - File chính: `lib/features/auth/data/auth_repository.dart`, `lib/features/auth/viewmodels/auth_viewmodel.dart`, `test/features/auth/auth_repository_test.dart`
   - Kiến thức đề cương: Use ChangeNotifier to update app state, Simple app state management
