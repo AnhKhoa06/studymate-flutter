@@ -101,6 +101,15 @@ Các tài khoản sinh viên và quản lý mẫu trong `mock_api/db.json` sử 
 
 - **Mật khẩu mặc định**: `StudyMate@2026` _(chỉ dùng để demo nội bộ)_
 
+| Vai trò | Họ và tên | Email |
+|---|---|---|
+| `MANAGER` | Nguyễn Quản Lý | `manager@studymate.edu.vn` |
+| `STUDENT` | Lê Anh Khoa | `khoa.la@studymate.edu.vn` |
+| `STUDENT` | Huỳnh Ngọc Khương | `khuong.hn@studymate.edu.vn` |
+| `STUDENT` | Trần Ngọc Huy | `huy.tn@studymate.edu.vn` |
+| `STUDENT` | Bùi Hoàng Lịch | `lich.bh@studymate.edu.vn` |
+| `STUDENT` | Huỳnh Ngọc Khang | `khang.hn@studymate.edu.vn` |
+
 ## Chạy kiểm thử
 
 Kiểm tra phân tích tĩnh và chạy toàn bộ bộ test (bao gồm unit test, repository test với `sqflite_common_ffi` và widget test):

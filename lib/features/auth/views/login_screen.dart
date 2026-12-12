@@ -33,6 +33,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _submit() async {
+    //lấy ra đối tượng FormState?
     final form = _formKey.currentState;
     if (form == null || !form.validate()) {
       // Chuyển focus về ô đầu tiên bị lỗi để người dùng sửa nhanh.
