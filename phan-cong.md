@@ -1,10 +1,25 @@
 # Phân công công việc StudyMate
 
 ## 1. Cách dùng cho AI agent
-1. Hỏi người dùng là ai để xác định đúng module phụ trách (Khoa: Module 1, Khương: Module 2, Huy: Module 3, Lịch: Module 4, Khang: Module 5).
-2. Tìm việc chưa tick (`- [ ]`) đầu tiên trong module của người dùng có các phụ thuộc đã hoàn thành.
-3. Hướng dẫn từng bước: giải thích kiến thức Flutter/Dart đang áp dụng trong việc đó, đưa code từng phần nhỏ để thành viên hiểu và tự trả lời được khi bảo vệ đồ án.
-4. Không làm thay toàn bộ một lượt nếu người dùng chưa hiểu; không sửa code ngoài module của người dùng.
+
+Quy trình mỗi việc gồm hai giai đoạn: làm trước, giải thích sau.
+
+### Giai đoạn 1: Làm việc
+1. Hỏi người dùng là ai để xác định module (Khoa: Module 1, Khương: Module 2, Huy: Module 3, Lịch: Module 4, Khang: Module 5). Nếu người dùng đã nói tên hoặc mã việc thì bỏ qua bước hỏi.
+2. Chọn việc: người dùng nêu mã việc thì làm việc đó. Nếu không, chọn việc chưa tick (`- [ ]`) đầu tiên trong module mà các phụ thuộc đã tick xong. Phụ thuộc chưa xong thì nói rõ và đề xuất việc khác làm được ngay.
+3. Tự làm trọn việc: tạo hoặc sửa file, viết test, chạy `flutter pub get` khi cần. Không dừng hỏi từng bước, không đưa code để người dùng tự chép.
+4. Không tự chạy `dart format`, `flutter analyze`, `flutter test`, `flutter run` vì môi trường chậm. Agent chỉ viết code và test, rồi đưa cho người dùng khối lệnh để tự chạy thủ công kèm kết quả mong đợi. Khi người dùng báo kết quả sạch thì agent mới tick và commit.
+5. Chỉ sửa trong module của người dùng. Phải sửa file ngoài module (lib/core, pubspec.yaml, web/) thì dừng lại, nói rõ lý do và chờ đồng ý.
+
+### Giai đoạn 2: Giải thích sau khi xong
+Khi việc đã làm và kiểm tra xong, báo cáo theo đúng thứ tự sau, ngắn gọn:
+1. Đã làm gì: một đoạn ngắn và danh sách file đã tạo hoặc sửa.
+2. Cách kiểm tra: lệnh đã chạy và kết quả, cách người dùng tự thử trên Chrome.
+3. Kiến thức áp dụng: với mỗi nội dung đề cương ghi ở mục "Kiến thức đề cương" của việc, chỉ ra nó nằm ở file nào, dòng hoặc hàm nào, và giải thích ngắn nó làm gì. Mục đích là để người dùng đọc xong trả lời được khi bảo vệ đồ án.
+4. Câu hỏi bảo vệ: nêu 2 đến 3 câu giảng viên có thể hỏi về phần vừa làm, kèm đáp án một dòng.
+5. Hỏi người dùng đã xem và xác nhận xong chưa, rồi mới tick theo mục 2.
+
+Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại code đó và giải thích từng đoạn nhỏ. Người dùng muốn tự viết phần nào thì chỉ hướng dẫn phần đó, không làm thay.
 
 ## 2. Quy tắc tick
 - Khi hoàn thành, đổi `- [ ]` thành `- [x]` và thêm `(xong dd/mm/yyyy, tên)` vào cuối dòng tiêu đề việc.
@@ -28,7 +43,7 @@
 ## 5. Danh sách công việc theo module
 
 ### Module 1: Nền tảng và bảo mật — Phụ trách: Khoa (Nhóm trưởng)
-- [ ] M1-01 | Khởi tạo cấu trúc thư mục và cấu hình package (làm ngay được)
+- [x] M1-01 | Khởi tạo cấu trúc thư mục và cấu hình package (làm ngay được) (xong 12/12/2026, Khoa)
   - Làm gì: Tạo cấu trúc thư mục `lib/core/`, `lib/features/`, khai báo các package cần thiết và thiết lập file web cho SQLite.
   - File chính: `pubspec.yaml`, `lib/core/constants/app_constants.dart`, `web/sqflite_sw.js`, `web/sqlite3.wasm`
   - Kiến thức đề cương: Set up your project
