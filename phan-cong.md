@@ -85,7 +85,7 @@ Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại
   - Kiến thức đề cương: Use ChangeNotifier to update app state, Simple app state management
   - Xong khi: Đăng nhập đúng tài khoản mẫu/tài khoản mới thành công, sai mật khẩu báo lỗi chung không lộ thông tin.
   - Phụ thuộc: M1-02, M1-04, M1-05
-- [ ] M1-08 | Màn hình đăng nhập và đăng ký
+- [x] M1-08 | Màn hình đăng nhập và đăng ký (xong 12/12/2026, Khoa)
   - Làm gì: Xây dựng giao diện Form đăng nhập/đăng ký có nút ẩn/hiện mật khẩu, chuyển focus bằng `FocusNode`, `dispose` controller đầy đủ.
   - File chính: `lib/features/auth/views/login_screen.dart`, `lib/features/auth/views/register_screen.dart`, `test/features/auth/auth_form_test.dart`
   - Kiến thức đề cương: Create and style a text field, Retrieve the value of a text field, Manage focus in text fields, Build a form with validation
