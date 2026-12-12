@@ -73,7 +73,7 @@ Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại
   - Kiến thức đề cương: Build a form with validation
   - Xong khi: Unit test xác minh băm mật khẩu có salt khác nhau và các hàm validator bắt đúng lỗi đầu vào.
   - Phụ thuộc: M1-01
-- [ ] M1-06 | Theme sáng/tối và ThemeViewModel
+- [x] M1-06 | Theme sáng/tối và ThemeViewModel (xong 12/12/2026, Khoa)
   - Làm gì: Định nghĩa `ThemeData` sáng/tối trong `core` và xây dựng `ThemeViewModel` lưu lựa chọn qua `PreferencesService`.
   - File chính: `lib/core/theme/app_theme.dart`, `lib/features/auth/viewmodels/theme_viewmodel.dart`
   - Kiến thức đề cương: Use ChangeNotifier to update app state, Simple app state management
