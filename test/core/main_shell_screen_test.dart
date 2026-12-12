@@ -16,10 +16,7 @@ class _FakeAuthRepository implements AuthRepository {
   Future<UserProfile?> getCurrentUser() async => null;
 
   @override
-  Future<UserProfile> login({
-    required String email,
-    required String password,
-  }) {
+  Future<UserProfile> login({required String email, required String password}) {
     throw UnimplementedError();
   }
 
@@ -83,6 +80,7 @@ void main() {
   Widget buildApp() {
     return MultiProvider(
       providers: [
+        Provider<AuthRepository>.value(value: _FakeAuthRepository()),
         ChangeNotifierProvider<ThemeViewModel>.value(value: themeVm),
         ChangeNotifierProvider<AuthViewModel>.value(value: authVm),
       ],

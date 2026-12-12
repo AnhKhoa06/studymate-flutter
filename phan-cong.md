@@ -97,7 +97,7 @@ Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại
   - Kiến thức đề cương: Navigate to a new screen and back, Layouts in Flutter
   - Xong khi: Đăng nhập bằng `STUDENT` thấy 5 tab, `MANAGER` thấy 4 tab, chuyển tab giữ đúng cấu trúc.
   - Phụ thuộc: M1-06, M1-08
-- [ ] M1-10 | Màn hình hồ sơ học tập, giờ rảnh theo tuần và chuyển sáng/tối
+- [x] M1-10 | Màn hình hồ sơ học tập, giờ rảnh theo tuần và chuyển sáng/tối (xong 12/12/2026, Khoa)
   - Làm gì: Hiển thị và cập nhật khoa, lớp, trình độ, mục tiêu, môn học, lưới chọn 5 ca rảnh/ngày và công tắc sáng/tối.
   - File chính: `lib/features/auth/views/profile_screen.dart`, `lib/features/auth/viewmodels/profile_viewmodel.dart`
   - Kiến thức đề cương: Add interactivity to your Flutter app, Use ListenableBuilder to update app UI

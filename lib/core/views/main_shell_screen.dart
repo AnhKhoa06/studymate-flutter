@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../features/auth/viewmodels/auth_viewmodel.dart';
 import '../../features/auth/viewmodels/theme_viewmodel.dart';
 import '../../features/auth/views/login_screen.dart';
+import '../../features/auth/views/profile_screen.dart';
 
 /// Khung điều hướng chính sau khi đăng nhập, phân nhánh tab theo vai trò.
 class MainShellScreen extends StatefulWidget {
@@ -53,11 +54,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
           label: 'Cá nhân',
           icon: Icons.person_outline,
           activeIcon: Icons.person,
-          page: _ModulePlaceholderView(
-            title: 'Hồ sơ cá nhân',
-            subtitle: 'Module 1 — Nền tảng và bảo mật (M1-10)',
-            icon: Icons.person_outline,
-          ),
+          page: ProfileScreen(),
         ),
       ];
     }
@@ -107,11 +104,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
         label: 'Cá nhân',
         icon: Icons.person_outline,
         activeIcon: Icons.person,
-        page: _ModulePlaceholderView(
-          title: 'Hồ sơ học tập & giờ rảnh',
-          subtitle: 'Module 1 — Nền tảng và bảo mật (M1-10)',
-          icon: Icons.person_outline,
-        ),
+        page: ProfileScreen(),
       ),
     ];
   }

@@ -31,6 +31,7 @@ Future<void> main() async {
   runApp(
     MultiProvider(
       providers: [
+        Provider<AuthRepository>.value(value: authRepository),
         ChangeNotifierProvider<ThemeViewModel>(
           create: (_) => ThemeViewModel(prefsService),
         ),
