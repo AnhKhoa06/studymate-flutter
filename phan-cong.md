@@ -61,7 +61,7 @@ Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại
   - Kiến thức đề cương: Store key-value data on disk
   - Xong khi: Đọc, ghi và xóa được phiên đăng nhập, theme và thời gian đồng bộ trên Chrome.
   - Phụ thuộc: M1-01
-- [ ] M1-04 | Đồng bộ danh mục phòng và sinh viên mẫu qua HTTP
+- [x] M1-04 | Đồng bộ danh mục phòng và sinh viên mẫu qua HTTP (xong 12/12/2026, Khoa)
   - Làm gì: Gọi HTTP GET tới URL cấu hình đọc `mock_api/db.json`, xử lý lỗi mạng/timeout và lưu vào SQLite (giữ nguyên bản ghi đã có theo id).
   - File chính: `lib/core/constants/api_config.dart`, `lib/core/services/sync_service.dart`, `lib/core/repositories/sync_repository.dart`
   - Kiến thức đề cương: Make HTTP requests

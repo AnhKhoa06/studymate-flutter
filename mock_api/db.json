@@ -1,0 +1,145 @@
+{
+  "rooms": [
+    {
+      "id": "r1",
+      "name": "B101",
+      "building": "Tòa B",
+      "capacity": 6,
+      "is_active": true,
+      "equipment": ["Máy chiếu", "Bảng trắng", "Ổ cắm điện"]
+    },
+    {
+      "id": "r2",
+      "name": "B102",
+      "building": "Tòa B",
+      "capacity": 4,
+      "is_active": true,
+      "equipment": ["Bảng trắng", "Ổ cắm điện"]
+    },
+    {
+      "id": "r3",
+      "name": "C201",
+      "building": "Tòa C",
+      "capacity": 8,
+      "is_active": true,
+      "equipment": ["TV", "Bảng trắng", "Điều hòa", "Ổ cắm điện"]
+    },
+    {
+      "id": "r4",
+      "name": "C202",
+      "building": "Tòa C",
+      "capacity": 10,
+      "is_active": true,
+      "equipment": ["Máy chiếu", "TV", "Điều hòa", "Bảng trắng"]
+    },
+    {
+      "id": "r5",
+      "name": "A301",
+      "building": "Tòa A",
+      "capacity": 12,
+      "is_active": true,
+      "equipment": ["Máy chiếu", "Điều hòa", "Micro", "Ổ cắm điện"]
+    }
+  ],
+  "students": [
+    {
+      "id": "u_khoa",
+      "email": "khoa.la@studymate.edu.vn",
+      "full_name": "Lê Anh Khoa",
+      "role": "STUDENT",
+      "department": "Công nghệ thông tin",
+      "class_name": "CNTT-K20A",
+      "level": "ADVANCED",
+      "goal": "GROUP_PROJECT",
+      "reputation_score": 100,
+      "subjects": ["Lập trình Flutter", "Cấu trúc dữ liệu", "Cơ sở dữ liệu"],
+      "availabilities": [
+        {"day_of_week": 2, "slot": "07:00-09:00"},
+        {"day_of_week": 2, "slot": "09:00-11:00"},
+        {"day_of_week": 4, "slot": "13:00-15:00"},
+        {"day_of_week": 6, "slot": "15:00-17:00"}
+      ]
+    },
+    {
+      "id": "u_khuong",
+      "email": "khuong.hn@studymate.edu.vn",
+      "full_name": "Huỳnh Ngọc Khương",
+      "role": "STUDENT",
+      "department": "Công nghệ thông tin",
+      "class_name": "CNTT-K20A",
+      "level": "MEDIUM",
+      "goal": "GROUP_PROJECT",
+      "reputation_score": 100,
+      "subjects": ["Lập trình Flutter", "Cơ sở dữ liệu", "Mạng máy tính"],
+      "availabilities": [
+        {"day_of_week": 2, "slot": "09:00-11:00"},
+        {"day_of_week": 4, "slot": "13:00-15:00"},
+        {"day_of_week": 5, "slot": "18:00-20:00"}
+      ]
+    },
+    {
+      "id": "u_huy",
+      "email": "huy.tn@studymate.edu.vn",
+      "full_name": "Trần Ngọc Huy",
+      "role": "STUDENT",
+      "department": "Công nghệ thông tin",
+      "class_name": "CNTT-K20B",
+      "level": "MEDIUM",
+      "goal": "EXAM_PREP",
+      "reputation_score": 100,
+      "subjects": ["Cấu trúc dữ liệu", "Toán rời rạc", "Lập trình Flutter"],
+      "availabilities": [
+        {"day_of_week": 2, "slot": "09:00-11:00"},
+        {"day_of_week": 3, "slot": "13:00-15:00"},
+        {"day_of_week": 6, "slot": "15:00-17:00"}
+      ]
+    },
+    {
+      "id": "u_lich",
+      "email": "lich.bh@studymate.edu.vn",
+      "full_name": "Bùi Hoàng Lịch",
+      "role": "STUDENT",
+      "department": "Kỹ thuật phần mềm",
+      "class_name": "KTPM-K20A",
+      "level": "BASIC",
+      "goal": "EXAM_PREP",
+      "reputation_score": 90,
+      "subjects": ["Cơ sở dữ liệu", "Mạng máy tính", "Toán rời rạc"],
+      "availabilities": [
+        {"day_of_week": 3, "slot": "13:00-15:00"},
+        {"day_of_week": 4, "slot": "13:00-15:00"},
+        {"day_of_week": 5, "slot": "07:00-09:00"}
+      ]
+    },
+    {
+      "id": "u_khang",
+      "email": "khang.hn@studymate.edu.vn",
+      "full_name": "Huỳnh Ngọc Khang",
+      "role": "STUDENT",
+      "department": "Kỹ thuật phần mềm",
+      "class_name": "KTPM-K20B",
+      "level": "ADVANCED",
+      "goal": "DEEP_DIVE",
+      "reputation_score": 100,
+      "subjects": ["Lập trình Flutter", "Mạng máy tính", "Cơ sở dữ liệu"],
+      "availabilities": [
+        {"day_of_week": 2, "slot": "07:00-09:00"},
+        {"day_of_week": 4, "slot": "13:00-15:00"},
+        {"day_of_week": 6, "slot": "18:00-20:00"}
+      ]
+    },
+    {
+      "id": "u_manager",
+      "email": "manager@studymate.edu.vn",
+      "full_name": "Nguyễn Quản Lý",
+      "role": "MANAGER",
+      "department": "Phòng Quản trị Thiết bị",
+      "class_name": "",
+      "level": "ADVANCED",
+      "goal": "DEEP_DIVE",
+      "reputation_score": 100,
+      "subjects": [],
+      "availabilities": []
+    }
+  ]
+}
