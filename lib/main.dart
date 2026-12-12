@@ -1,16 +1,27 @@
 import 'package:flutter/material.dart';
 
+import 'core/constants/app_constants.dart';
+
 void main() {
-  runApp(const MainApp());
+  runApp(const StudyMateApp());
 }
 
-class MainApp extends StatelessWidget {
-  const MainApp({super.key});
+class StudyMateApp extends StatelessWidget {
+  const StudyMateApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: Scaffold(body: Center(child: Text('Hello World!'))),
+    return MaterialApp(
+      title: AppConstants.appName,
+      debugShowCheckedModeBanner: false,
+      home: const Scaffold(
+        body: Center(
+          child: Text(
+            AppConstants.appName,
+            style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+          ),
+        ),
+      ),
     );
   }
 }

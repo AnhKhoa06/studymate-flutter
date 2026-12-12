@@ -56,8 +56,9 @@
 - Không hard-code khóa bí mật hay mật khẩu thật vào repo. Thông báo lỗi cho người dùng không lộ đường dẫn file hay câu SQL.
 
 ## Kiểm thử
-- Sửa logic, dữ liệu, ViewModel hoặc Repository: chạy cả `flutter analyze` và `flutter test`.
-- Chỉ sửa giao diện thuần: chạy `flutter analyze`.
+- Agent không tự chạy `dart format`, `flutter analyze`, `flutter test`, `flutter run` vì môi trường chậm. Agent chỉ viết code và test, rồi đưa khối lệnh để người dùng tự chạy thủ công cùng kết quả mong đợi; khi người dùng báo kết quả sạch thì mới tick và commit.
+- Sửa logic, dữ liệu, ViewModel hoặc Repository: người dùng chạy `dart format .`, `flutter analyze` và `flutter test`.
+- Chỉ sửa giao diện thuần: người dùng chạy `dart format .` và `flutter analyze`.
 - Test SQLite chạy trong bộ nhớ bằng `sqflite_common_ffi`.
 
 ## Git
@@ -68,10 +69,10 @@
 
 ## Cách làm việc của agent
 - Đọc `phan-cong.md` đầu mỗi phiên làm việc.
-- Xác nhận tên thành viên và module phụ trách của người dùng trước khi bắt đầu.
-- Nêu kế hoạch ngắn và chờ người dùng đồng ý trước khi sửa nhiều file.
-- Giải thích rõ thay đổi, kiến thức Flutter áp dụng và cách tự kiểm tra.
-- Chỉ tick hoàn thành trong `phan-cong.md` theo đúng quy tắc.
+- Xác nhận tên thành viên và module phụ trách của người dùng (bỏ qua nếu đã nêu tên hoặc mã việc).
+- Làm thẳng trọn việc được giao theo đúng module; chỉ dừng lại hỏi và chờ đồng ý khi bắt buộc phải sửa file ngoài module (`lib/core/`, `pubspec.yaml`, `web/`).
+- Sau khi làm và tự kiểm tra xong, giải thích lại cho người dùng theo đúng 5 mục ở Giai đoạn 2 trong mục 1 của `phan-cong.md`.
+- Chỉ tick hoàn thành trong `phan-cong.md` theo đúng quy tắc sau khi người dùng xác nhận.
 - Không hard-code khóa bí mật hay mật khẩu.
 
 ## Tài liệu tham chiếu
