@@ -91,7 +91,7 @@ Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại
   - Kiến thức đề cương: Create and style a text field, Retrieve the value of a text field, Manage focus in text fields, Build a form with validation
   - Xong khi: Widget test kiểm tra validator qua hết và đăng nhập/đăng ký chạy mượt trên Chrome.
   - Phụ thuộc: M1-07
-- [ ] M1-09 | Khung điều hướng BottomNavigationBar theo vai trò
+- [x] M1-09 | Khung điều hướng BottomNavigationBar theo vai trò (xong 12/12/2026, Khoa)
   - Làm gì: Tạo màn hình chính phân nhánh 5 tab cho `STUDENT` và 4 tab cho `MANAGER`, kèm kiểm tra phiên hợp lệ.
   - File chính: `lib/core/views/main_shell_screen.dart`
   - Kiến thức đề cương: Navigate to a new screen and back, Layouts in Flutter

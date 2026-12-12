@@ -7,6 +7,7 @@ import 'core/repositories/sync_repository.dart';
 import 'core/services/preferences_service.dart';
 import 'core/services/sync_service.dart';
 import 'core/theme/app_theme.dart';
+import 'core/views/main_shell_screen.dart';
 import 'features/auth/data/auth_repository.dart';
 import 'features/auth/viewmodels/auth_viewmodel.dart';
 import 'features/auth/viewmodels/theme_viewmodel.dart';
@@ -72,34 +73,7 @@ class StudyMateApp extends StatelessWidget {
             return const LoginScreen();
           }
 
-          final user = authVm.currentUser!;
-          return Scaffold(
-            appBar: AppBar(
-              title: const Text(AppConstants.appName),
-              actions: [
-                IconButton(
-                  tooltip: themeVm.isDarkMode
-                      ? 'Giao diện sáng'
-                      : 'Giao diện tối',
-                  onPressed: themeVm.toggleTheme,
-                  icon: Icon(
-                    themeVm.isDarkMode ? Icons.light_mode : Icons.dark_mode,
-                  ),
-                ),
-                IconButton(
-                  tooltip: 'Đăng xuất',
-                  onPressed: authVm.logout,
-                  icon: const Icon(Icons.logout),
-                ),
-              ],
-            ),
-            body: Center(
-              child: Text(
-                'Xin chào ${user.fullName} (${user.role})',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-            ),
-          );
+          return const MainShellScreen();
         },
       ),
     );
