@@ -9,10 +9,7 @@ import '../data/models/user_profile.dart';
 
 /// ViewModel dùng chung quản lý phiên đăng nhập và phân quyền toàn ứng dụng.
 class AuthViewModel extends ChangeNotifier {
-  AuthViewModel({
-    required this._authRepository,
-    this._syncRepository,
-  });
+  AuthViewModel({required this._authRepository, this._syncRepository});
 
   final AuthRepository _authRepository;
   final SyncRepository? _syncRepository;
