@@ -49,7 +49,7 @@ Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại
   - Kiến thức đề cương: Set up your project
   - Xong khi: Chạy `flutter pub get`, `dart run sqflite_common_ffi_web:setup` và `flutter run -d chrome` mở được app mẫu.
   - Phụ thuộc: không
-- [ ] M1-02 | Lớp SQLite dùng chung, 9 bảng và index
+- [x] M1-02 | Lớp SQLite dùng chung, 9 bảng và index (xong 12/12/2026, Khoa)
   - Làm gì: Xây dựng `DatabaseHelper` khởi tạo `databaseFactoryFfiWeb` trên web, bật `PRAGMA foreign_keys`, tạo 9 bảng và các index theo thiết kế.
   - File chính: `lib/core/database/database_helper.dart`, `test/core/database_helper_test.dart`
   - Kiến thức đề cương: Persist data with SQLite, Choose a database for your Flutter app
