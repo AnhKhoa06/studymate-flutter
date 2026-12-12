@@ -55,7 +55,7 @@ Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại
   - Kiến thức đề cương: Persist data with SQLite, Choose a database for your Flutter app
   - Xong khi: Chạy test `sqflite_common_ffi` tạo đủ 9 bảng, kiểm tra khóa ngoại hoạt động và chạy được trên Chrome.
   - Phụ thuộc: M1-01
-- [ ] M1-03 | Dịch vụ lưu key-value bằng shared_preferences
+- [x] M1-03 | Dịch vụ lưu key-value bằng shared_preferences (xong 12/12/2026, Khoa)
   - Làm gì: Tạo service lưu và đọc id người dùng đang đăng nhập, chế độ sáng/tối và thời điểm đồng bộ gần nhất.
   - File chính: `lib/core/services/preferences_service.dart`
   - Kiến thức đề cương: Store key-value data on disk
