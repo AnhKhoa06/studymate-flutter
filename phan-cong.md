@@ -167,7 +167,7 @@ Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại
   - Kiến thức đề cương: Read and write files, Store key-value data on disk, Choose a database for your Flutter app
   - Xong khi: Chạy test bản `io` đọc/ghi được file `notes/group_<id>.txt` và trên Chrome đọc/ghi được qua `shared_preferences`.
   - Phụ thuộc: không
-- [ ] M3-03 | GroupRepository thao tác nhóm và lời mời trong SQLite
+- [x] M3-03 | GroupRepository thao tác nhóm và lời mời trong SQLite (xong 14/12/2026, Huy)
   - Làm gì: Cài đặt tạo nhóm, mời thành viên, chấp nhận/từ chối lời mời, rời nhóm và trưởng nhóm xóa thành viên (kiểm tra quyền ở Repository).
   - File chính: `lib/features/group/data/group_repository.dart`, `test/features/group/group_repository_test.dart`
   - Kiến thức đề cương: Persist data with SQLite
