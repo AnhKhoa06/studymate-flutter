@@ -12,6 +12,8 @@ import 'features/auth/data/auth_repository.dart';
 import 'features/auth/viewmodels/auth_viewmodel.dart';
 import 'features/auth/viewmodels/theme_viewmodel.dart';
 import 'features/auth/views/login_screen.dart';
+import 'features/matching/data/matching_repository.dart';
+import 'features/matching/viewmodels/matching_viewmodel.dart';
 import 'features/notification/data/notification_repository.dart';
 import 'features/notification/viewmodels/notification_viewmodel.dart';
 
@@ -48,6 +50,11 @@ Future<void> main() async {
         ChangeNotifierProvider<NotificationViewModel>(
           create: (_) => NotificationViewModel(
             notificationRepository: notificationRepository,
+          ),
+        ),
+        ChangeNotifierProvider<MatchingViewModel>(
+          create: (_) => MatchingViewModel(
+            matchingRepository: MatchingRepository(database: database),
           ),
         ),
       ],

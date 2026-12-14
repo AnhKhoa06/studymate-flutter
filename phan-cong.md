@@ -129,7 +129,7 @@ Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại
   - Kiến thức đề cương: Use ChangeNotifier to update app state
   - Xong khi: Gọi tải và lọc danh sách cập nhật đúng thứ tự điểm và thông báo qua `notifyListeners()`.
   - Phụ thuộc: M2-03
-- [ ] M2-05 | Màn hình danh sách tìm bạn với ListenableBuilder
+- [x] M2-05 | Màn hình danh sách tìm bạn với ListenableBuilder (xong 14/12/2026, Khương)
   - Làm gì: Xây dựng thẻ bạn học bằng `Card`, `Row`, `Column`, `Expanded` và dùng `ListenableBuilder` + `switch` expression vẽ 3 trạng thái.
   - File chính: `lib/features/matching/views/matching_screen.dart`, `lib/features/matching/views/widgets/student_match_card.dart`
   - Kiến thức đề cương: Layouts in Flutter, Use ListenableBuilder to update app UI
