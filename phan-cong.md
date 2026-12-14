@@ -203,7 +203,7 @@ Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại
   - Kiến thức đề cương: Create and style a text field, Retrieve the value of a text field, Read and write files
   - Xong khi: Lưu, sửa, xóa ghi chú giữ nguyên nội dung sau khi tải lại trang Chrome.
   - Phụ thuộc: M3-07
-- [ ] M3-09 | Màn hình thông báo và badge số chưa đọc
+- [x] M3-09 | Màn hình thông báo và badge số chưa đọc (xong 14/12/2026, Huy)
   - Làm gì: Hiển thị danh sách thông báo theo thời gian và dùng `Stack` gắn số chưa đọc lên biểu tượng tab Thông báo trên `BottomNavigationBar`.
   - File chính: `lib/features/notification/views/notification_screen.dart`
   - Kiến thức đề cương: Layouts in Flutter, Use ListenableBuilder to update app UI
