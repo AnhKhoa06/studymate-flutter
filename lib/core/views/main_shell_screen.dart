@@ -8,6 +8,7 @@ import '../../features/auth/views/profile_screen.dart';
 import '../../features/matching/views/matching_screen.dart';
 import '../../features/notification/viewmodels/notification_viewmodel.dart';
 import '../../features/notification/views/notification_screen.dart';
+import '../../features/room/views/room_list_screen.dart';
 
 /// Khung điều hướng chính sau khi đăng nhập, phân nhánh tab theo vai trò.
 class MainShellScreen extends StatefulWidget {
@@ -63,11 +64,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
           label: 'Phòng',
           icon: Icons.meeting_room_outlined,
           activeIcon: Icons.meeting_room,
-          page: _ModulePlaceholderView(
-            title: 'Quản lý phòng học',
-            subtitle: 'Module 4 — Phòng và đặt phòng',
-            icon: Icons.meeting_room_outlined,
-          ),
+          page: RoomListScreen(),
         ),
         _ShellTab(
           label: 'Thống kê',
@@ -109,11 +106,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
         label: 'Phòng',
         icon: Icons.meeting_room_outlined,
         activeIcon: Icons.meeting_room,
-        page: _ModulePlaceholderView(
-          title: 'Phòng học và đặt phòng',
-          subtitle: 'Module 4 — Phòng và đặt phòng',
-          icon: Icons.meeting_room_outlined,
-        ),
+        page: RoomListScreen(),
       ),
       _ShellTab(
         label: 'Thông báo',

@@ -235,7 +235,7 @@ Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại
   - Kiến thức đề cương: Use ChangeNotifier to update app state
   - Xong khi: Chặn đặt phòng khi uy tín < 50 hoặc đang xử lý; `MANAGER` duyệt/từ chối cập nhật đúng trạng thái.
   - Phụ thuộc: M3-04, M4-03
-- [ ] M4-05 | Màn hình danh sách phòng và lịch trống theo ngày/ca
+- [x] M4-05 | Màn hình danh sách phòng và lịch trống theo ngày/ca (xong 15/12/2026, Lịch)
   - Làm gì: Hiển thị danh sách phòng bằng `ListenableBuilder`, ô tìm kiếm `onChanged` và bộ chọn ngày/ca bằng `setState`.
   - File chính: `lib/features/room/views/room_list_screen.dart`
   - Kiến thức đề cương: Layouts in Flutter, Handle changes to a text field, Add interactivity to your Flutter app, Use ListenableBuilder to update app UI
