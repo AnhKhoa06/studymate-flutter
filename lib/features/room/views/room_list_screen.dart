@@ -9,6 +9,7 @@ import '../data/models/room.dart';
 import '../data/models/room_booking.dart';
 import '../data/room_repository.dart';
 import '../viewmodels/room_viewmodel.dart';
+import 'room_detail_screen.dart';
 
 /// Màn hình danh sách phòng học và lịch trống theo ngày/ca.
 class RoomListScreen extends StatefulWidget {
@@ -126,6 +127,26 @@ class _RoomListScreenState extends State<RoomListScreen> {
     );
   }
 
+  Future<void> _openRoomDetail(Room room) async {
+    if (widget.onRoomTap != null) {
+      widget.onRoomTap!(room);
+      return;
+    }
+    final created = await Navigator.push<RoomBooking>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => RoomDetailScreen(
+          room: room,
+          initialDate: _selectedDate,
+          initialSlot: _selectedSlot,
+        ),
+      ),
+    );
+    if (created != null && mounted) {
+      _reload();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final viewModel = _activeViewModel;
@@ -227,9 +248,7 @@ class _RoomListScreenState extends State<RoomListScreen> {
                     return _RoomCard(
                       room: room,
                       booking: booking,
-                      onTap: widget.onRoomTap == null
-                          ? null
-                          : () => widget.onRoomTap!(room),
+                      onTap: () => _openRoomDetail(room),
                     );
                   },
                 ),
