@@ -223,7 +223,7 @@ Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại
   - Kiến thức đề cương: Persist data with SQLite
   - Xong khi: Đọc, thêm và sửa thông tin phòng lưu xuống SQLite chính xác.
   - Phụ thuộc: M1-02
-- [ ] M4-03 | BookingRepository chống đặt trùng và kiểm tra NO_SHOW + test
+- [x] M4-03 | BookingRepository chống đặt trùng và kiểm tra NO_SHOW + test (xong 15/12/2026, Lịch)
   - Làm gì: Đặt phòng trong SQLite transaction kết hợp unique index một phần chống trùng, hủy, duyệt/từ chối, check-in, tự động chuyển `NO_SHOW` và trừ 10 điểm uy tín.
   - File chính: `lib/features/room/data/booking_repository.dart`, `test/features/room/booking_repository_test.dart`
   - Kiến thức đề cương: Persist data with SQLite
