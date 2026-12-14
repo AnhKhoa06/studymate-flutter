@@ -161,7 +161,7 @@ Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại
   - Kiến thức đề cương: Set up your project
   - Xong khi: Unit test kiểm tra đúng quyền mời, xóa thành viên và rời nhóm.
   - Phụ thuộc: không
-- [ ] M3-02 | Giao diện NotesStorage với conditional import io và web (làm ngay được)
+- [x] M3-02 | Giao diện NotesStorage với conditional import io và web (làm ngay được) (xong 14/12/2026, Huy)
   - Làm gì: Định nghĩa interface `NotesStorage`, cài đặt bản `io` (`path_provider` + `dart:io`) và bản `web` (`shared_preferences`), chọn bằng conditional import.
   - File chính: `lib/features/group/data/notes_storage.dart`, `lib/features/group/data/notes_storage_io.dart`, `lib/features/group/data/notes_storage_web.dart`, `test/features/group/notes_storage_test.dart`
   - Kiến thức đề cương: Read and write files, Store key-value data on disk, Choose a database for your Flutter app
