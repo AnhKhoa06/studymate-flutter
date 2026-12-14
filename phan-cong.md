@@ -105,13 +105,13 @@ Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại
   - Phụ thuộc: M1-09
 
 ### Module 2: Matching — Phụ trách: Khương
-- [X] M2-01 | Model bạn học và Strategy MatchCriterion + unit test (làm ngay được)
+- [x] M2-01 | Model bạn học và Strategy MatchCriterion + unit test (làm ngay được) (xong 14/12/2026, Khương)
   - Làm gì: Tạo model `StudentMatch` và 4 lớp cài đặt `MatchCriterion` (môn chung 40, giờ rảnh chung 30, mục tiêu 15, trình độ 15) tính điểm 0–100.
   - File chính: `lib/features/matching/data/models/student_match.dart`, `lib/features/matching/data/match_criterion.dart`, `test/features/matching/match_score_test.dart`
   - Kiến thức đề cương: Set up your project
   - Xong khi: Unit test kiểm tra từng tiêu chí và tổng điểm có trọng số đều qua.
   - Phụ thuộc: không
-- [ ] M2-02 | Hàm tính giờ rảnh chung của nhóm + unit test (làm ngay được)
+- [x] M2-02 | Hàm tính giờ rảnh chung của nhóm + unit test (làm ngay được) (xong 14/12/2026, Khương)
   - Làm gì: Viết logic tìm giao các ca rảnh theo ngày trong tuần của danh sách thành viên để tái sử dụng cho nhóm và gợi ý phòng.
   - File chính: `lib/features/matching/data/common_availability_calculator.dart`, `test/features/matching/common_availability_test.dart`
   - Kiến thức đề cương: Set up your project
