@@ -211,7 +211,7 @@ Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại
   - Phụ thuộc: M1-09, M3-04
 
 ### Module 4: Phòng và đặt phòng — Phụ trách: Lịch
-- [ ] M4-01 | Các lớp trạng thái đặt phòng (State pattern) và unit test (làm ngay được)
+- [x] M4-01 | Các lớp trạng thái đặt phòng (State pattern) và unit test (làm ngay được) (xong 15/12/2026, Lịch)
   - Làm gì: Tạo các lớp trạng thái `PENDING`, `APPROVED`, `CHECKED_IN`, `NO_SHOW`, `REJECTED`, `CANCELLED` quy định chuyển trạng thái hợp lệ và khung giờ check-in ±15 phút.
   - File chính: `lib/features/room/data/booking_state.dart`, `test/features/room/booking_state_test.dart`
   - Kiến thức đề cương: Set up your project
