@@ -5,6 +5,7 @@ import '../../features/auth/viewmodels/auth_viewmodel.dart';
 import '../../features/auth/viewmodels/theme_viewmodel.dart';
 import '../../features/auth/views/login_screen.dart';
 import '../../features/auth/views/profile_screen.dart';
+import '../../features/matching/views/matching_screen.dart';
 import '../../features/notification/viewmodels/notification_viewmodel.dart';
 import '../../features/notification/views/notification_screen.dart';
 
@@ -92,11 +93,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
         label: 'Tìm bạn',
         icon: Icons.people_outline,
         activeIcon: Icons.people,
-        page: _ModulePlaceholderView(
-          title: 'Tìm bạn học phù hợp',
-          subtitle: 'Module 2 — Matching',
-          icon: Icons.people_outline,
-        ),
+        page: MatchingScreen(),
       ),
       _ShellTab(
         label: 'Nhóm',
