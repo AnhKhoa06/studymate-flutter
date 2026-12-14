@@ -173,7 +173,7 @@ Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại
   - Kiến thức đề cương: Persist data with SQLite
   - Xong khi: Test `sqflite_common_ffi` xác minh đủ luồng tạo, mời, nhận, từ chối, rời và xóa thành viên.
   - Phụ thuộc: M1-02, M3-01
-- [ ] M3-04 | NotificationRepository và NotificationViewModel
+- [x] M3-04 | NotificationRepository và NotificationViewModel (xong 14/12/2026, Huy)
   - Làm gì: Tạo và truy vấn thông báo (lời mời nhóm, kết quả duyệt phòng, nhắc check-in), đếm số chưa đọc và đánh dấu đã đọc.
   - File chính: `lib/features/notification/data/notification_repository.dart`, `lib/features/notification/viewmodels/notification_viewmodel.dart`
   - Kiến thức đề cương: Persist data with SQLite, Use ChangeNotifier to update app state, Simple app state management
