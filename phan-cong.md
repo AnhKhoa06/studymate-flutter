@@ -247,7 +247,7 @@ Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại
   - Kiến thức đề cương: Navigate to a new screen and back, Send data to a new screen, Return data from a screen
   - Xong khi: Chọn ca và xác nhận đặt phòng cho nhóm thành công, không cho bấm đúp.
   - Phụ thuộc: M4-05
-- [ ] M4-07 | Màn hình lịch tuần đặt phòng của nhóm và check-in
+- [x] M4-07 | Màn hình lịch tuần đặt phòng của nhóm và check-in (xong 15/12/2026, Lịch)
   - Làm gì: Hiển thị lịch đặt phòng theo tuần, cho phép hủy phòng hợp lệ và bấm check-in khi trong khung ±15 phút.
   - File chính: `lib/features/room/views/weekly_schedule_screen.dart`
   - Kiến thức đề cương: Layouts in Flutter, Add interactivity to your Flutter app

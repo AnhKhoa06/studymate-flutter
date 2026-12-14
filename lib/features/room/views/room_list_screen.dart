@@ -10,6 +10,7 @@ import '../data/models/room_booking.dart';
 import '../data/room_repository.dart';
 import '../viewmodels/room_viewmodel.dart';
 import 'room_detail_screen.dart';
+import 'weekly_schedule_screen.dart';
 
 /// Màn hình danh sách phòng học và lịch trống theo ngày/ca.
 class RoomListScreen extends StatefulWidget {
@@ -196,6 +197,22 @@ class _RoomListScreenState extends State<RoomListScreen> {
                 onPressed: _reload,
                 icon: const Icon(Icons.refresh),
               ),
+              if (!(_maybeRead<AuthViewModel>()?.isManager ?? false)) ...[
+                const Spacer(),
+                TextButton.icon(
+                  onPressed: () async {
+                    await Navigator.push<void>(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const WeeklyScheduleScreen(),
+                      ),
+                    );
+                    if (mounted) _reload();
+                  },
+                  icon: const Icon(Icons.calendar_view_week, size: 18),
+                  label: const Text('Lịch tuần'),
+                ),
+              ],
             ],
           ),
         ),
