@@ -5,6 +5,8 @@ import '../../features/auth/viewmodels/auth_viewmodel.dart';
 import '../../features/auth/viewmodels/theme_viewmodel.dart';
 import '../../features/auth/views/login_screen.dart';
 import '../../features/auth/views/profile_screen.dart';
+import '../../features/notification/viewmodels/notification_viewmodel.dart';
+import '../../features/notification/views/notification_screen.dart';
 
 /// Khung điều hướng chính sau khi đăng nhập, phân nhánh tab theo vai trò.
 class MainShellScreen extends StatefulWidget {
@@ -16,6 +18,32 @@ class MainShellScreen extends StatefulWidget {
 
 class _MainShellScreenState extends State<MainShellScreen> {
   int _selectedIndex = 0;
+  String? _loadedNotificationUserId;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final userId = context.read<AuthViewModel>().currentUser?.id;
+    final notificationVm = _maybeReadNotificationVm(context);
+    if (userId != null &&
+        notificationVm != null &&
+        _loadedNotificationUserId != userId) {
+      _loadedNotificationUserId = userId;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          notificationVm.loadNotifications(userId);
+        }
+      });
+    }
+  }
+
+  NotificationViewModel? _maybeReadNotificationVm(BuildContext context) {
+    try {
+      return Provider.of<NotificationViewModel>(context, listen: false);
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
 
   List<_ShellTab> _buildTabs({required bool isManager}) {
     if (isManager) {
@@ -94,11 +122,8 @@ class _MainShellScreenState extends State<MainShellScreen> {
         label: 'Thông báo',
         icon: Icons.notifications_outlined,
         activeIcon: Icons.notifications,
-        page: _ModulePlaceholderView(
-          title: 'Thông báo trong ứng dụng',
-          subtitle: 'Module 3 — Nhóm và thông báo',
-          icon: Icons.notifications_outlined,
-        ),
+        showNotificationBadge: true,
+        page: NotificationScreen(),
       ),
       _ShellTab(
         label: 'Cá nhân',
@@ -122,6 +147,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
     final tabs = _buildTabs(isManager: authVm.isManager);
     final safeIndex = _selectedIndex < tabs.length ? _selectedIndex : 0;
     final currentTab = tabs[safeIndex];
+    final notificationVm = _maybeReadNotificationVm(context);
 
     return Scaffold(
       appBar: AppBar(
@@ -134,7 +160,10 @@ class _MainShellScreenState extends State<MainShellScreen> {
           ),
           IconButton(
             tooltip: 'Đăng xuất',
-            onPressed: authVm.logout,
+            onPressed: () {
+              notificationVm?.clear();
+              authVm.logout();
+            },
             icon: const Icon(Icons.logout),
           ),
         ],
@@ -154,13 +183,81 @@ class _MainShellScreenState extends State<MainShellScreen> {
         items: tabs
             .map(
               (tab) => BottomNavigationBarItem(
-                icon: Icon(tab.icon),
-                activeIcon: Icon(tab.activeIcon),
+                icon: _buildTabIcon(
+                  tab: tab,
+                  isActive: false,
+                  notificationVm: notificationVm,
+                ),
+                activeIcon: _buildTabIcon(
+                  tab: tab,
+                  isActive: true,
+                  notificationVm: notificationVm,
+                ),
                 label: tab.label,
               ),
             )
             .toList(growable: false),
       ),
+    );
+  }
+
+  Widget _buildTabIcon({
+    required _ShellTab tab,
+    required bool isActive,
+    required NotificationViewModel? notificationVm,
+  }) {
+    final iconData = isActive ? tab.activeIcon : tab.icon;
+    if (!tab.showNotificationBadge || notificationVm == null) {
+      return Icon(iconData);
+    }
+
+    return ListenableBuilder(
+      listenable: notificationVm,
+      builder: (context, _) {
+        return _NotificationTabIcon(
+          icon: iconData,
+          unreadCount: notificationVm.unreadCount,
+        );
+      },
+    );
+  }
+}
+
+class _NotificationTabIcon extends StatelessWidget {
+  const _NotificationTabIcon({required this.icon, required this.unreadCount});
+
+  final IconData icon;
+  final int unreadCount;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Icon(icon),
+        if (unreadCount > 0)
+          Positioned(
+            right: -6,
+            top: -4,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.error,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+              child: Text(
+                unreadCount > 99 ? '99+' : '$unreadCount',
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onError,
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -171,12 +268,14 @@ class _ShellTab {
     required this.icon,
     required this.activeIcon,
     required this.page,
+    this.showNotificationBadge = false,
   });
 
   final String label;
   final IconData icon;
   final IconData activeIcon;
   final Widget page;
+  final bool showNotificationBadge;
 }
 
 class _ModulePlaceholderView extends StatelessWidget {

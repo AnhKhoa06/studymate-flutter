@@ -12,6 +12,8 @@ import 'features/auth/data/auth_repository.dart';
 import 'features/auth/viewmodels/auth_viewmodel.dart';
 import 'features/auth/viewmodels/theme_viewmodel.dart';
 import 'features/auth/views/login_screen.dart';
+import 'features/notification/data/notification_repository.dart';
+import 'features/notification/viewmodels/notification_viewmodel.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -27,11 +29,13 @@ Future<void> main() async {
     database: database,
     preferencesService: prefsService,
   );
+  final notificationRepository = NotificationRepository(database: database);
 
   runApp(
     MultiProvider(
       providers: [
         Provider<AuthRepository>.value(value: authRepository),
+        Provider<NotificationRepository>.value(value: notificationRepository),
         ChangeNotifierProvider<ThemeViewModel>(
           create: (_) => ThemeViewModel(prefsService),
         ),
@@ -40,6 +44,11 @@ Future<void> main() async {
             authRepository: authRepository,
             syncRepository: syncRepository,
           )..initialize(),
+        ),
+        ChangeNotifierProvider<NotificationViewModel>(
+          create: (_) => NotificationViewModel(
+            notificationRepository: notificationRepository,
+          ),
         ),
       ],
       child: const StudyMateApp(),
