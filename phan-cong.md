@@ -217,7 +217,7 @@ Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại
   - Kiến thức đề cương: Set up your project
   - Xong khi: Unit test kiểm tra mọi chuyển đổi hợp lệ/không hợp lệ và cửa sổ check-in đều qua.
   - Phụ thuộc: không
-- [ ] M4-02 | RoomRepository quản lý danh sách phòng trong SQLite
+- [x] M4-02 | RoomRepository quản lý danh sách phòng trong SQLite (xong 15/12/2026, Lịch)
   - Làm gì: Cài đặt lấy danh sách phòng, thiết bị, tìm kiếm phòng, thêm và sửa phòng cho `MANAGER` bằng `whereArgs`.
   - File chính: `lib/features/room/data/room_repository.dart`
   - Kiến thức đề cương: Persist data with SQLite
