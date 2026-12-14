@@ -229,7 +229,7 @@ Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại
   - Kiến thức đề cương: Persist data with SQLite
   - Xong khi: Test `sqflite_common_ffi` chứng minh đặt trùng ca bị chặn và quá hạn check-in chuyển `NO_SHOW` đúng.
   - Phụ thuộc: M1-02, M4-01, M4-02
-- [ ] M4-04 | RoomViewModel và BookingViewModel
+- [x] M4-04 | RoomViewModel và BookingViewModel (xong 15/12/2026, Lịch)
   - Làm gì: Quản lý danh sách phòng, lịch trống theo ngày/ca, khóa nút khi đang đặt, kiểm tra điểm uy tín < 50 và gửi thông báo kết quả.
   - File chính: `lib/features/room/viewmodels/room_viewmodel.dart`, `lib/features/room/viewmodels/booking_viewmodel.dart`
   - Kiến thức đề cương: Use ChangeNotifier to update app state
