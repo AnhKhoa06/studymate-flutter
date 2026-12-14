@@ -259,7 +259,7 @@ Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại
   - Kiến thức đề cương: Build a form with validation, Retrieve the value of a text field, Return data from a screen
   - Xong khi: `MANAGER` thêm/sửa phòng hợp lệ và danh sách phòng cập nhật ngay sau khi đóng form.
   - Phụ thuộc: M4-05
-- [ ] M4-09 | Màn hình duyệt yêu cầu đặt phòng cho MANAGER
+- [x] M4-09 | Màn hình duyệt yêu cầu đặt phòng cho MANAGER (xong 15/12/2026, Lịch)
   - Làm gì: Hiển thị danh sách yêu cầu `PENDING` bằng `ListenableBuilder` và nút Duyệt / Từ chối kiểm tra quyền `MANAGER`.
   - File chính: `lib/features/room/views/booking_approval_screen.dart`
   - Kiến thức đề cương: Use ListenableBuilder to update app UI, Layouts in Flutter
