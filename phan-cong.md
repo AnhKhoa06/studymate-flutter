@@ -105,7 +105,7 @@ Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại
   - Phụ thuộc: M1-09
 
 ### Module 2: Matching — Phụ trách: Khương
-- [ ] M2-01 | Model bạn học và Strategy MatchCriterion + unit test (làm ngay được)
+- [X] M2-01 | Model bạn học và Strategy MatchCriterion + unit test (làm ngay được)
   - Làm gì: Tạo model `StudentMatch` và 4 lớp cài đặt `MatchCriterion` (môn chung 40, giờ rảnh chung 30, mục tiêu 15, trình độ 15) tính điểm 0–100.
   - File chính: `lib/features/matching/data/models/student_match.dart`, `lib/features/matching/data/match_criterion.dart`, `test/features/matching/match_score_test.dart`
   - Kiến thức đề cương: Set up your project
