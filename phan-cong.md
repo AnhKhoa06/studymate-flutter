@@ -241,7 +241,7 @@ Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại
   - Kiến thức đề cương: Layouts in Flutter, Handle changes to a text field, Add interactivity to your Flutter app, Use ListenableBuilder to update app UI
   - Xong khi: Lọc phòng và xem trạng thái trống/đã đặt theo từng ngày và ca hoạt động chính xác trên Chrome.
   - Phụ thuộc: M1-09, M4-04
-- [ ] M4-06 | Màn hình chi tiết phòng và chọn ca đặt phòng
+- [x] M4-06 | Màn hình chi tiết phòng và chọn ca đặt phòng (xong 15/12/2026, Lịch)
   - Làm gì: Truyền `Room` qua constructor sang màn hình chi tiết, mở màn hình chọn ngày/ca và trả kết quả bằng `Navigator.pop(context, ketQua)` để đặt phòng.
   - File chính: `lib/features/room/views/room_detail_screen.dart`, `lib/features/room/views/select_slot_screen.dart`
   - Kiến thức đề cương: Navigate to a new screen and back, Send data to a new screen, Return data from a screen
