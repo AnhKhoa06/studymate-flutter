@@ -155,7 +155,7 @@ Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại
   - Phụ thuộc: M2-05
 
 ### Module 3: Nhóm và thông báo — Phụ trách: Huy
-- [ ] M3-01 | Model nhóm học, thông báo và unit test quy tắc nhóm (làm ngay được)
+- [x] M3-01 | Model nhóm học, thông báo và unit test quy tắc nhóm (làm ngay được) (xong 14/12/2026, Huy)
   - Làm gì: Tạo các model `StudyGroup`, `GroupMember`, `AppNotification` và viết unit test kiểm tra quyền `LEADER`/`MEMBER`.
   - File chính: `lib/features/group/data/models/study_group.dart`, `lib/features/notification/data/models/app_notification.dart`, `test/features/group/group_permission_test.dart`
   - Kiến thức đề cương: Set up your project
