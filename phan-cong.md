@@ -253,7 +253,7 @@ Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại
   - Kiến thức đề cương: Layouts in Flutter, Add interactivity to your Flutter app
   - Xong khi: Check-in đúng giờ chuyển `CHECKED_IN`; quá hạn tự cập nhật `NO_SHOW` khi mở app/làm mới.
   - Phụ thuộc: M4-06
-- [ ] M4-08 | Màn hình thêm và sửa phòng cho MANAGER
+- [x] M4-08 | Màn hình thêm và sửa phòng cho MANAGER (xong 15/12/2026, Lịch)
   - Làm gì: Xây dựng Form nhập tên phòng, sức chứa, thiết bị có validation, `TextEditingController` và trả phòng vừa lưu về danh sách.
   - File chính: `lib/features/room/views/room_form_screen.dart`
   - Kiến thức đề cương: Build a form with validation, Retrieve the value of a text field, Return data from a screen

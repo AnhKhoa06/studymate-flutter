@@ -10,6 +10,7 @@ import '../data/models/room_booking.dart';
 import '../data/room_repository.dart';
 import '../viewmodels/room_viewmodel.dart';
 import 'room_detail_screen.dart';
+import 'room_form_screen.dart';
 import 'weekly_schedule_screen.dart';
 
 /// Màn hình danh sách phòng học và lịch trống theo ngày/ca.
@@ -133,6 +134,21 @@ class _RoomListScreenState extends State<RoomListScreen> {
       widget.onRoomTap!(room);
       return;
     }
+    final isManager = _maybeRead<AuthViewModel>()?.isManager ?? false;
+    if (isManager) {
+      final saved = await Navigator.push<Room>(
+        context,
+        MaterialPageRoute(
+          builder: (_) =>
+              RoomFormScreen(room: room, roomViewModel: _activeViewModel),
+        ),
+      );
+      if (saved != null && mounted) {
+        _reload();
+      }
+      return;
+    }
+
     final created = await Navigator.push<RoomBooking>(
       context,
       MaterialPageRoute(
@@ -144,6 +160,18 @@ class _RoomListScreenState extends State<RoomListScreen> {
       ),
     );
     if (created != null && mounted) {
+      _reload();
+    }
+  }
+
+  Future<void> _openCreateRoom() async {
+    final saved = await Navigator.push<Room>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => RoomFormScreen(roomViewModel: _activeViewModel),
+      ),
+    );
+    if (saved != null && mounted) {
       _reload();
     }
   }
@@ -211,6 +239,13 @@ class _RoomListScreenState extends State<RoomListScreen> {
                   },
                   icon: const Icon(Icons.calendar_view_week, size: 18),
                   label: const Text('Lịch tuần'),
+                ),
+              ] else ...[
+                const Spacer(),
+                FilledButton.tonalIcon(
+                  onPressed: _openCreateRoom,
+                  icon: const Icon(Icons.add, size: 18),
+                  label: const Text('Thêm phòng'),
                 ),
               ],
             ],
