@@ -117,7 +117,7 @@ Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại
   - Kiến thức đề cương: Set up your project
   - Xong khi: Unit test phủ các trường hợp có ca chung, không có ca chung và danh sách 1 người.
   - Phụ thuộc: không
-- [ ] M2-03 | MatchingRepository truy vấn bạn học từ SQLite
+- [x] M2-03 | MatchingRepository truy vấn bạn học từ SQLite (xong 14/12/2026, Khương)
   - Làm gì: Truy vấn danh sách sinh viên (trừ người dùng hiện tại), môn đang học và giờ rảnh từ SQLite bằng `whereArgs`.
   - File chính: `lib/features/matching/data/matching_repository.dart`
   - Kiến thức đề cương: Persist data with SQLite
