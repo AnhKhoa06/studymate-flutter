@@ -123,7 +123,7 @@ Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại
   - Kiến thức đề cương: Persist data with SQLite
   - Xong khi: Lấy đúng dữ liệu sinh viên, không lộ email khi chưa cùng nhóm/chấp nhận lời mời.
   - Phụ thuộc: M1-02, M2-01
-- [ ] M2-04 | MatchingViewModel tính điểm và lọc bạn học
+- [x] M2-04 | MatchingViewModel tính điểm và lọc bạn học (xong 14/12/2026, Khương)
   - Làm gì: Quản lý 3 trạng thái (`isLoading`, `error`, danh sách), sắp xếp giảm dần theo match score, lọc theo môn học và từ khóa tìm kiếm.
   - File chính: `lib/features/matching/viewmodels/matching_viewmodel.dart`
   - Kiến thức đề cương: Use ChangeNotifier to update app state
