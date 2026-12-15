@@ -297,7 +297,7 @@ Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại
   - Kiến thức đề cương: Navigate to a new screen and back, Send data to a new screen
   - Xong khi: Mở màn hình đặt phòng đã điền sẵn phòng và ca tương ứng, quay lại bình thường.
   - Phụ thuộc: M4-06, M5-04
-- [ ] M5-06 | DashboardViewModel cho MANAGER
+- [x] M5-06 | DashboardViewModel cho MANAGER (xong 16/12/2026, Khang)
   - Làm gì: Quản lý dữ liệu thống kê tổng quan (tỷ lệ lấp đầy theo phòng, ca cao điểm, số yêu cầu `PENDING`) với 3 trạng thái.
   - File chính: `lib/features/insight/viewmodels/dashboard_viewmodel.dart`
   - Kiến thức đề cương: Use ChangeNotifier to update app state
