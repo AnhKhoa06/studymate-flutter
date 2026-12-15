@@ -285,7 +285,7 @@ Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại
   - Kiến thức đề cương: Use ChangeNotifier to update app state
   - Xong khi: Đổi bộ lọc thiết bị hoặc nhóm cập nhật lại danh sách gợi ý qua `notifyListeners()`.
   - Phụ thuộc: M2-02, M5-02
-- [ ] M5-04 | Màn hình gợi ý phòng cho nhóm
+- [x] M5-04 | Màn hình gợi ý phòng cho nhóm (xong 15/12/2026, Khang)
   - Làm gì: Hiển thị danh sách phòng gợi ý theo 3 trạng thái `ListenableBuilder`, cho phép chọn thiết bị lọc cục bộ bằng `setState`.
   - File chính: `lib/features/insight/views/room_suggestion_screen.dart`
   - Kiến thức đề cương: Layouts in Flutter, Add interactivity to your Flutter app, Use ListenableBuilder to update app UI
