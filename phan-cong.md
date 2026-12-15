@@ -141,7 +141,7 @@ Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại
   - Kiến thức đề cương: Add interactivity to your Flutter app, Create and style a text field, Handle changes to a text field, Manage focus in text fields
   - Xong khi: Gõ từ khóa hoặc chọn môn lọc ngay danh sách hiển thị mà không bị giật lag.
   - Phụ thuộc: M2-05
-- [ ] M2-07 | Màn hình chi tiết bạn học và phân tích điểm từng tiêu chí
+- [x] M2-07 | Màn hình chi tiết bạn học và phân tích điểm từng tiêu chí (xong 16/12/2026, Khương)
   - Làm gì: Mở màn hình chi tiết bằng `Navigator.push`, nhận `StudentMatch` qua constructor và hiển thị điểm thành phần của 4 tiêu chí.
   - File chính: `lib/features/matching/views/student_detail_screen.dart`
   - Kiến thức đề cương: Navigate to a new screen and back, Send data to a new screen
