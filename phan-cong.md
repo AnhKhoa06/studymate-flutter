@@ -309,7 +309,7 @@ Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại
   - Kiến thức đề cương: Layouts in Flutter, Use ListenableBuilder to update app UI
   - Xong khi: Tab Thống kê của `MANAGER` hiển thị đúng 3 trạng thái và số liệu cập nhật khi làm mới.
   - Phụ thuộc: M1-09, M5-06
-- [ ] M5-08 | Biểu đồ cột tỷ lệ lấp đầy và ca cao điểm bằng Container
+- [x] M5-08 | Biểu đồ cột tỷ lệ lấp đầy và ca cao điểm bằng Container (xong 16/12/2026, Khang)
   - Làm gì: Vẽ biểu đồ cột trực quan tỷ lệ lấp đầy theo phòng và phân bố ca cao điểm hoàn toàn bằng widget `Container`, `Row`, `Column`.
   - File chính: `lib/features/insight/views/widgets/occupancy_bar_chart.dart`
   - Kiến thức đề cương: Layouts in Flutter
