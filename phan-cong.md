@@ -273,7 +273,7 @@ Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại
   - Kiến thức đề cương: Set up your project
   - Xong khi: Unit test kiểm tra đúng thứ tự ưu tiên phòng đủ chỗ, đủ thiết bị và trùng giờ rảnh chung.
   - Phụ thuộc: không
-- [ ] M5-02 | InsightRepository truy vấn ca trống và thống kê GROUP BY + test
+- [x] M5-02 | InsightRepository truy vấn ca trống và thống kê GROUP BY + test (xong 15/12/2026, Khang)
   - Làm gì: Truy vấn phòng trống theo ca và tổng hợp tỷ lệ lấp đầy theo phòng, ca cao điểm, số yêu cầu chờ duyệt bằng SQL `GROUP BY`.
   - File chính: `lib/features/insight/data/insight_repository.dart`, `test/features/insight/insight_repository_test.dart`
   - Kiến thức đề cương: Persist data with SQLite
