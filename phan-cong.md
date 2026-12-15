@@ -147,7 +147,7 @@ Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại
   - Kiến thức đề cương: Navigate to a new screen and back, Send data to a new screen
   - Xong khi: Bấm vào thẻ bạn học mở đúng chi tiết và nút quay lại hoạt động bình thường.
   - Phụ thuộc: M2-05
-- [ ] M2-08 | Màn hình chọn bạn trả kết quả về màn hình trước
+- [x] M2-08 | Màn hình chọn bạn trả kết quả về màn hình trước (xong 16/12/2026, Khương)
   - Làm gì: Tạo màn hình chọn bạn học để mời vào nhóm, trả về đối tượng/id bạn đã chọn qua `Navigator.pop(context, ketQua)`.
   - File chính: `lib/features/matching/views/select_student_screen.dart`
   - Kiến thức đề cương: Return data from a screen
