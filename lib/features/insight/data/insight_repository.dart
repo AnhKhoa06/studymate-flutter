@@ -2,6 +2,8 @@ import 'package:sqflite/sqflite.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/database/database_helper.dart';
+import '../../auth/data/models/user_profile.dart';
+import '../../group/data/models/study_group.dart';
 import '../../room/data/models/room.dart';
 import 'room_scorer.dart';
 
@@ -68,6 +70,106 @@ class InsightRepository {
   Future<Database> get _db async =>
       database ?? await DatabaseHelper.instance.database;
 
+  /// Chỉ lấy nhóm đã tham gia và thành viên ACCEPTED; không đọc email.
+  Future<List<StudyGroup>> getSuggestionGroups({required String userId}) async {
+    try {
+      final db = await _db;
+      return await db.transaction<List<StudyGroup>>((txn) async {
+        await _requireRole(txn, userId, AppConstants.roleStudent);
+        final groupRows = await txn.rawQuery(
+          '''
+          SELECT sg.* FROM study_groups sg
+          JOIN group_members me ON me.group_id = sg.id
+          WHERE me.user_id = ? AND me.status = ?
+          ORDER BY sg.name, sg.id
+          ''',
+          [userId, GroupMemberStatus.accepted],
+        );
+        final memberRows = await txn.rawQuery(
+          '''
+          SELECT gm.* FROM group_members gm
+          JOIN group_members me ON me.group_id = gm.group_id
+          WHERE me.user_id = ? AND me.status = ? AND gm.status = ?
+          ORDER BY gm.user_id
+          ''',
+          [userId, GroupMemberStatus.accepted, GroupMemberStatus.accepted],
+        );
+        final membersByGroup = <String, List<GroupMember>>{};
+        for (final row in memberRows) {
+          membersByGroup
+              .putIfAbsent(row['group_id'] as String, () => [])
+              .add(GroupMember.fromMap(row));
+        }
+        return List<StudyGroup>.unmodifiable([
+          for (final row in groupRows)
+            StudyGroup.fromMap(
+              row,
+              members: List.unmodifiable(
+                membersByGroup[row['id'] as String] ?? const <GroupMember>[],
+              ),
+            ),
+        ]);
+      });
+    } on DatabaseException {
+      throw const InsightException('Không thể tải nhóm học. Vui lòng thử lại.');
+    }
+  }
+
+  /// Giữ cả thành viên chưa khai báo giờ rảnh để giao các lịch không bị sai.
+  Future<Map<String, List<AvailabilitySlot>>> getGroupAvailabilities({
+    required String userId,
+    required String groupId,
+  }) async {
+    try {
+      final db = await _db;
+      return await db.transaction<Map<String, List<AvailabilitySlot>>>((
+        txn,
+      ) async {
+        await _requireRole(txn, userId, AppConstants.roleStudent);
+        final membership = await txn.query(
+          'group_members',
+          columns: ['id'],
+          where: 'group_id = ? AND user_id = ? AND status = ?',
+          whereArgs: [groupId, userId, GroupMemberStatus.accepted],
+          limit: 1,
+        );
+        if (membership.isEmpty) {
+          throw const InsightException('Bạn chưa tham gia nhóm học này.');
+        }
+        final rows = await txn.rawQuery(
+          '''
+          SELECT gm.user_id, a.day_of_week, a.slot
+          FROM group_members gm
+          LEFT JOIN availabilities a ON a.user_id = gm.user_id
+          WHERE gm.group_id = ? AND gm.status = ?
+          ORDER BY gm.user_id, a.day_of_week, a.slot
+          ''',
+          [groupId, GroupMemberStatus.accepted],
+        );
+        final result = <String, List<AvailabilitySlot>>{};
+        for (final row in rows) {
+          final slots = result.putIfAbsent(row['user_id'] as String, () => []);
+          if (row['day_of_week'] != null && row['slot'] != null) {
+            slots.add(
+              AvailabilitySlot(
+                dayOfWeek: (row['day_of_week'] as num).toInt(),
+                slot: row['slot'] as String,
+              ),
+            );
+          }
+        }
+        return Map<String, List<AvailabilitySlot>>.unmodifiable({
+          for (final entry in result.entries)
+            entry.key: List<AvailabilitySlot>.unmodifiable(entry.value),
+        });
+      });
+    } on DatabaseException {
+      throw const InsightException(
+        'Không thể tải giờ rảnh chung. Vui lòng thử lại.',
+      );
+    }
+  }
+
   /// Dữ liệu cho RoomScorer; chỉ STUDENT được xem gợi ý phòng.
   /// Các ca phải được bên gọi chuyển từ lịch tuần sang ngày cụ thể.
   Future<List<RoomCandidate>> getRoomCandidates({
@@ -109,18 +211,24 @@ class InsightRepository {
             ''',
             [
               for (final slot in chunk) ...[_dateKey(slot.date), slot.slot],
-              1, 0, 'PENDING', 'APPROVED', 'CHECKED_IN',
+              1,
+              0,
+              'PENDING',
+              'APPROVED',
+              'CHECKED_IN',
             ],
           );
           for (final row in rows) {
             final id = row['id'] as String;
             roomsById[id] = row;
-            slotsByRoom.putIfAbsent(id, () => []).add(
-              RoomSlot(
-                date: DateTime.parse(row['booking_date'] as String),
-                slot: row['slot'] as String,
-              ),
-            );
+            slotsByRoom
+                .putIfAbsent(id, () => [])
+                .add(
+                  RoomSlot(
+                    date: DateTime.parse(row['booking_date'] as String),
+                    slot: row['slot'] as String,
+                  ),
+                );
           }
         }
         if (roomsById.isEmpty) return const <RoomCandidate>[];
@@ -136,9 +244,9 @@ class InsightRepository {
         );
         final equipmentByRoom = <String, List<String>>{};
         for (final row in equipmentRows) {
-          equipmentByRoom.putIfAbsent(row['room_id'] as String, () => []).add(
-            row['equipment_name'] as String,
-          );
+          equipmentByRoom
+              .putIfAbsent(row['room_id'] as String, () => [])
+              .add(row['equipment_name'] as String);
         }
         final candidates = [
           for (final entry in roomsById.entries)
@@ -157,7 +265,9 @@ class InsightRepository {
         return List<RoomCandidate>.unmodifiable(candidates);
       });
     } on DatabaseException {
-      throw const InsightException('Không thể tải phòng trống. Vui lòng thử lại.');
+      throw const InsightException(
+        'Không thể tải phòng trống. Vui lòng thử lại.',
+      );
     }
   }
 
@@ -171,15 +281,18 @@ class InsightRepository {
     final start = DateTime.utc(startDate.year, startDate.month, startDate.day);
     final end = DateTime.utc(endDate.year, endDate.month, endDate.day);
     if (end.isBefore(start)) {
-      throw const InsightException('Ngày kết thúc phải từ ngày bắt đầu trở đi.');
+      throw const InsightException(
+        'Ngày kết thúc phải từ ngày bắt đầu trở đi.',
+      );
     }
-    final totalSlots = (end.difference(start).inDays + 1) *
-        AppConstants.studySlots.length;
+    final totalSlots =
+        (end.difference(start).inDays + 1) * AppConstants.studySlots.length;
     final startKey = _dateKey(start);
     final endKey = _dateKey(end);
     // Chỉ thêm placeholder cho cấu trúc SQL; dữ liệu luôn truyền qua tham số.
     final slotPlaceholders = List.filled(
-      AppConstants.studySlots.length, '?',
+      AppConstants.studySlots.length,
+      '?',
     ).join(', ');
     try {
       final db = await _db;
@@ -196,8 +309,15 @@ class InsightRepository {
           GROUP BY r.id, r.name
           ORDER BY r.name, r.id
           ''',
-          [startKey, endKey, 'APPROVED', 'CHECKED_IN',
-            ...AppConstants.studySlots, 1, 0],
+          [
+            startKey,
+            endKey,
+            'APPROVED',
+            'CHECKED_IN',
+            ...AppConstants.studySlots,
+            1,
+            0,
+          ],
         );
         final demandRows = await txn.rawQuery(
           '''
@@ -209,8 +329,15 @@ class InsightRepository {
             AND b.slot IN ($slotPlaceholders)
           GROUP BY b.slot
           ''',
-          [1, 0, startKey, endKey, 'APPROVED', 'CHECKED_IN',
-            ...AppConstants.studySlots],
+          [
+            1,
+            0,
+            startKey,
+            endKey,
+            'APPROVED',
+            'CHECKED_IN',
+            ...AppConstants.studySlots,
+          ],
         );
         final pendingRows = await txn.rawQuery(
           '''
@@ -226,13 +353,14 @@ class InsightRepository {
           for (final row in demandRows)
             row['slot'] as String: (row['booking_count'] as num).toInt(),
         };
-        final demands = [
-          for (final slot in AppConstants.studySlots)
-            SlotDemand(slot: slot, bookingCount: countsBySlot[slot] ?? 0),
-        ]..sort((a, b) {
-          final byCount = b.bookingCount.compareTo(a.bookingCount);
-          return byCount != 0 ? byCount : a.slot.compareTo(b.slot);
-        });
+        final demands =
+            [
+              for (final slot in AppConstants.studySlots)
+                SlotDemand(slot: slot, bookingCount: countsBySlot[slot] ?? 0),
+            ]..sort((a, b) {
+              final byCount = b.bookingCount.compareTo(a.bookingCount);
+              return byCount != 0 ? byCount : a.slot.compareTo(b.slot);
+            });
         return DashboardStats(
           startDate: DateTime(start.year, start.month, start.day),
           endDate: DateTime(end.year, end.month, end.day),
@@ -255,7 +383,9 @@ class InsightRepository {
   }
 
   Future<void> _requireRole(
-    DatabaseExecutor db, String userId, String role,
+    DatabaseExecutor db,
+    String userId,
+    String role,
   ) async {
     final rows = await db.query(
       'users',

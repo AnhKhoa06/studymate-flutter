@@ -104,13 +104,43 @@ void main() {
     await seedBooking('approved-2', 'r2', '2026-12-15', slots[0], 'APPROVED');
     await seedBooking('checked-2', 'r2', '2026-12-16', slots[2], 'CHECKED_IN');
     await seedBooking('pending-2', 'r2', '2026-12-16', slots[3], 'PENDING');
-    await seedBooking('inactive-a', 'inactive', '2026-12-15', slots[0], 'APPROVED');
-    await seedBooking('inactive-p', 'inactive', '2026-12-15', slots[1], 'PENDING');
-    await seedBooking('zero-a', 'zero-capacity', '2026-12-15', slots[0], 'APPROVED');
-    await seedBooking('zero-p', 'zero-capacity', '2026-12-15', slots[1], 'PENDING');
+    await seedBooking(
+      'inactive-a',
+      'inactive',
+      '2026-12-15',
+      slots[0],
+      'APPROVED',
+    );
+    await seedBooking(
+      'inactive-p',
+      'inactive',
+      '2026-12-15',
+      slots[1],
+      'PENDING',
+    );
+    await seedBooking(
+      'zero-a',
+      'zero-capacity',
+      '2026-12-15',
+      slots[0],
+      'APPROVED',
+    );
+    await seedBooking(
+      'zero-p',
+      'zero-capacity',
+      '2026-12-15',
+      slots[1],
+      'PENDING',
+    );
     await seedBooking('before', 'r1', '2026-12-14', slots[0], 'APPROVED');
     await seedBooking('after', 'r1', '2026-12-17', slots[0], 'PENDING');
-    await seedBooking('invalid-slot', 'r1', '2026-12-15', '12:00-13:00', 'APPROVED');
+    await seedBooking(
+      'invalid-slot',
+      'r1',
+      '2026-12-15',
+      '12:00-13:00',
+      'APPROVED',
+    );
   });
 
   tearDown(() async {
@@ -118,21 +148,32 @@ void main() {
   });
 
   group('Phòng trống', () {
-    test('PENDING, APPROVED, CHECKED_IN đều giữ chỗ theo đúng ngày và ca', () async {
-      final requested = [
-        for (final slot in slots) RoomSlot(date: firstDay, slot: slot),
-        RoomSlot(date: lastDay, slot: slots[0]),
-      ];
-      final result = await repository.getRoomCandidates(
-        userId: 'student',
-        slots: requested,
-      );
+    test(
+      'PENDING, APPROVED, CHECKED_IN đều giữ chỗ theo đúng ngày và ca',
+      () async {
+        final requested = [
+          for (final slot in slots) RoomSlot(date: firstDay, slot: slot),
+          RoomSlot(date: lastDay, slot: slots[0]),
+        ];
+        final result = await repository.getRoomCandidates(
+          userId: 'student',
+          slots: requested,
+        );
 
-      expect(result.map((candidate) => candidate.room.id), ['r1', 'r2', 'r3']);
-      expect(result[0].availableSlots, [requested[3], requested[4], requested[5]]);
-      expect(result[1].availableSlots, requested.skip(1).toList());
-      expect(result[2].availableSlots, requested);
-    });
+        expect(result.map((candidate) => candidate.room.id), [
+          'r1',
+          'r2',
+          'r3',
+        ]);
+        expect(result[0].availableSlots, [
+          requested[3],
+          requested[4],
+          requested[5],
+        ]);
+        expect(result[1].availableSlots, requested.skip(1).toList());
+        expect(result[2].availableSlots, requested);
+      },
+    );
 
     test('CANCELLED, REJECTED, NO_SHOW không giữ chỗ', () async {
       await db.delete('bookings', where: 'id = ?', whereArgs: ['approved-1']);
@@ -141,28 +182,36 @@ void main() {
           RoomSlot(date: firstDay, slot: slots[index]),
       ];
       final result = await repository.getRoomCandidates(
-        userId: 'student', slots: requested,
+        userId: 'student',
+        slots: requested,
       );
       expect(result.first.room.id, 'r1');
       expect(result.first.availableSlots, requested);
     });
 
-    test('phòng không còn ca trống bị loại, không nhân bản do nhiều thiết bị', () async {
-      final result = await repository.getRoomCandidates(
-        userId: 'student',
-        slots: [RoomSlot(date: firstDay, slot: slots[0])],
-      );
-      expect(result, hasLength(1));
-      expect(result.single.room.id, 'r3');
-      expect(result.single.room.equipment, isEmpty);
-    });
+    test(
+      'phòng không còn ca trống bị loại, không nhân bản do nhiều thiết bị',
+      () async {
+        final result = await repository.getRoomCandidates(
+          userId: 'student',
+          slots: [RoomSlot(date: firstDay, slot: slots[0])],
+        );
+        expect(result, hasLength(1));
+        expect(result.single.room.id, 'r3');
+        expect(result.single.room.equipment, isEmpty);
+      },
+    );
 
     test('trả đủ thiết bị và loại ca đầu vào trùng lặp', () async {
       final slot = RoomSlot(date: firstDay, slot: slots[3]);
       final result = await repository.getRoomCandidates(
-        userId: 'student', slots: [slot, slot],
+        userId: 'student',
+        slots: [slot, slot],
       );
-      expect(result.first.room.equipment, unorderedEquals(['Máy chiếu', 'Bảng']));
+      expect(
+        result.first.room.equipment,
+        unorderedEquals(['Máy chiếu', 'Bảng']),
+      );
       expect(result.first.availableSlots, [slot]);
       expect(result[1].room.equipment, ['Bảng']);
       expect(() => result.clear(), throwsUnsupportedError);
@@ -175,24 +224,29 @@ void main() {
       );
     });
 
-    test('chia nhiều ca thành các truy vấn nhỏ và vẫn ghép đúng kết quả', () async {
-      final requested = [
-        for (var day = 1; day <= 205; day++)
-          RoomSlot(date: DateTime(2027, 1, day), slot: slots[0]),
-      ];
-      final result = await repository.getRoomCandidates(
-        userId: 'student', slots: requested.reversed,
-      );
-      expect(result, hasLength(3));
-      for (final candidate in result) {
-        expect(candidate.availableSlots, requested);
-      }
-    });
+    test(
+      'chia nhiều ca thành các truy vấn nhỏ và vẫn ghép đúng kết quả',
+      () async {
+        final requested = [
+          for (var day = 1; day <= 205; day++)
+            RoomSlot(date: DateTime(2027, 1, day), slot: slots[0]),
+        ];
+        final result = await repository.getRoomCandidates(
+          userId: 'student',
+          slots: requested.reversed,
+        );
+        expect(result, hasLength(3));
+        for (final candidate in result) {
+          expect(candidate.availableSlots, requested);
+        }
+      },
+    );
 
     test('dữ liệu truy vấn dùng trực tiếp với RoomScorer', () async {
       final requested = [RoomSlot(date: firstDay, slot: slots[3])];
       final candidates = await repository.getRoomCandidates(
-        userId: 'student', slots: requested,
+        userId: 'student',
+        slots: requested,
       );
       final ranked = const RoomScorer().rank(
         candidates: candidates,
@@ -208,10 +262,26 @@ void main() {
   group('Thống kê GROUP BY', () {
     test('đếm đúng ca sử dụng và tỷ lệ, gồm phòng chưa có booking', () async {
       final stats = await loadStats();
-      expect(stats.roomOccupancies.map((room) => room.roomId), ['r1', 'r2', 'r3']);
-      expect(stats.roomOccupancies.map((room) => room.occupiedSlots), [2, 2, 0]);
-      expect(stats.roomOccupancies.map((room) => room.totalSlots), [10, 10, 10]);
-      expect(stats.roomOccupancies.map((room) => room.occupancyPercent), [20, 20, 0]);
+      expect(stats.roomOccupancies.map((room) => room.roomId), [
+        'r1',
+        'r2',
+        'r3',
+      ]);
+      expect(stats.roomOccupancies.map((room) => room.occupiedSlots), [
+        2,
+        2,
+        0,
+      ]);
+      expect(stats.roomOccupancies.map((room) => room.totalSlots), [
+        10,
+        10,
+        10,
+      ]);
+      expect(stats.roomOccupancies.map((room) => room.occupancyPercent), [
+        20,
+        20,
+        0,
+      ]);
       expect(stats.startDate, firstDay);
       expect(stats.endDate, lastDay);
     });
@@ -219,19 +289,37 @@ void main() {
     test('ca cao điểm giảm dần, đủ cả ca chưa có lượt sử dụng', () async {
       final stats = await loadStats();
       expect(stats.slotDemands.map((demand) => demand.slot), slots);
-      expect(stats.slotDemands.map((demand) => demand.bookingCount), [2, 1, 1, 0, 0]);
+      expect(stats.slotDemands.map((demand) => demand.bookingCount), [
+        2,
+        1,
+        1,
+        0,
+        0,
+      ]);
       // Hai phòng có tổng bốn ca sử dụng; thiết bị không làm nhân đôi booking.
-      expect(stats.slotDemands.fold<int>(0, (sum, item) => sum + item.bookingCount), 4);
+      expect(
+        stats.slotDemands.fold<int>(0, (sum, item) => sum + item.bookingCount),
+        4,
+      );
     });
 
-    test('PENDING đếm riêng, loại ngoài khoảng và phòng ngừng hoạt động', () async {
-      final stats = await loadStats();
-      expect(stats.pendingCount, 2);
-    });
+    test(
+      'PENDING đếm riêng, loại ngoài khoảng và phòng ngừng hoạt động',
+      () async {
+        final stats = await loadStats();
+        expect(stats.pendingCount, 2);
+      },
+    );
 
     test('ca buổi tối lên đầu khi có nhiều lượt sử dụng nhất', () async {
       await seedBooking('evening-1', 'r3', '2026-12-15', slots[4], 'APPROVED');
-      await seedBooking('evening-2', 'r3', '2026-12-16', slots[4], 'CHECKED_IN');
+      await seedBooking(
+        'evening-2',
+        'r3',
+        '2026-12-16',
+        slots[4],
+        'CHECKED_IN',
+      );
       await seedBooking('evening-3', 'r2', '2026-12-15', slots[4], 'APPROVED');
       final stats = await loadStats();
       expect(stats.slotDemands.first.slot, slots[4]);
@@ -242,10 +330,18 @@ void main() {
 
     test('phòng dùng đủ năm ca trong một ngày đạt 100 phần trăm', () async {
       for (var index = 0; index < slots.length; index++) {
-        await seedBooking('full-$index', 'r3', '2026-12-15', slots[index], 'APPROVED');
+        await seedBooking(
+          'full-$index',
+          'r3',
+          '2026-12-15',
+          slots[index],
+          'APPROVED',
+        );
       }
       final stats = await loadStats(endDate: firstDay);
-      final room = stats.roomOccupancies.singleWhere((room) => room.roomId == 'r3');
+      final room = stats.roomOccupancies.singleWhere(
+        (room) => room.roomId == 'r3',
+      );
       expect(room.occupiedSlots, 5);
       expect(room.totalSlots, 5);
       expect(room.occupancyPercent, 100);
@@ -264,11 +360,18 @@ void main() {
 
     test('ngày không có booking trả tỷ lệ và số chờ bằng 0', () async {
       final stats = await loadStats(
-        startDate: DateTime(2027, 1, 1), endDate: DateTime(2027, 1, 1),
+        startDate: DateTime(2027, 1, 1),
+        endDate: DateTime(2027, 1, 1),
       );
       expect(stats.roomOccupancies, hasLength(3));
-      expect(stats.roomOccupancies.every((room) => room.occupancyPercent == 0), isTrue);
-      expect(stats.slotDemands.every((demand) => demand.bookingCount == 0), isTrue);
+      expect(
+        stats.roomOccupancies.every((room) => room.occupancyPercent == 0),
+        isTrue,
+      );
+      expect(
+        stats.slotDemands.every((demand) => demand.bookingCount == 0),
+        isTrue,
+      );
       expect(stats.pendingCount, 0);
     });
 
@@ -277,41 +380,60 @@ void main() {
       final stats = await loadStats();
       expect(stats.roomOccupancies, isEmpty);
       expect(stats.slotDemands, hasLength(5));
-      expect(stats.slotDemands.every((demand) => demand.bookingCount == 0), isTrue);
+      expect(
+        stats.slotDemands.every((demand) => demand.bookingCount == 0),
+        isTrue,
+      );
       expect(stats.pendingCount, 0);
       expect(
         await repository.getRoomCandidates(
-          userId: 'student', slots: [RoomSlot(date: firstDay, slot: slots[3])],
+          userId: 'student',
+          slots: [RoomSlot(date: firstDay, slot: slots[3])],
         ),
         isEmpty,
       );
     });
 
-    test('làm mới phản ánh booking đổi trạng thái, không cache thống kê', () async {
-      expect((await loadStats()).pendingCount, 2);
-      await db.update(
-        'bookings', {'status': 'APPROVED'},
-        where: 'id = ?', whereArgs: ['pending-1'],
-      );
-      final stats = await loadStats();
-      expect(stats.pendingCount, 1);
-      expect(stats.roomOccupancies.first.occupiedSlots, 3);
-      expect(stats.roomOccupancies.first.occupancyPercent, 30);
-      final candidates = await repository.getRoomCandidates(
-        userId: 'student', slots: [RoomSlot(date: firstDay, slot: slots[2])],
-      );
-      expect(candidates.any((candidate) => candidate.room.id == 'r1'), isFalse);
+    test(
+      'làm mới phản ánh booking đổi trạng thái, không cache thống kê',
+      () async {
+        expect((await loadStats()).pendingCount, 2);
+        await db.update(
+          'bookings',
+          {'status': 'APPROVED'},
+          where: 'id = ?',
+          whereArgs: ['pending-1'],
+        );
+        final stats = await loadStats();
+        expect(stats.pendingCount, 1);
+        expect(stats.roomOccupancies.first.occupiedSlots, 3);
+        expect(stats.roomOccupancies.first.occupancyPercent, 30);
+        final candidates = await repository.getRoomCandidates(
+          userId: 'student',
+          slots: [RoomSlot(date: firstDay, slot: slots[2])],
+        );
+        expect(
+          candidates.any((candidate) => candidate.room.id == 'r1'),
+          isFalse,
+        );
 
-      await db.update(
-        'bookings', {'status': 'CANCELLED'},
-        where: 'id = ?', whereArgs: ['pending-1'],
-      );
-      final afterCancel = await repository.getRoomCandidates(
-        userId: 'student', slots: [RoomSlot(date: firstDay, slot: slots[2])],
-      );
-      expect(afterCancel.any((candidate) => candidate.room.id == 'r1'), isTrue);
-      expect((await loadStats()).roomOccupancies.first.occupiedSlots, 2);
-    });
+        await db.update(
+          'bookings',
+          {'status': 'CANCELLED'},
+          where: 'id = ?',
+          whereArgs: ['pending-1'],
+        );
+        final afterCancel = await repository.getRoomCandidates(
+          userId: 'student',
+          slots: [RoomSlot(date: firstDay, slot: slots[2])],
+        );
+        expect(
+          afterCancel.any((candidate) => candidate.room.id == 'r1'),
+          isTrue,
+        );
+        expect((await loadStats()).roomOccupancies.first.occupiedSlots, 2);
+      },
+    );
 
     test('từ chối khoảng ngày đảo ngược', () async {
       await expectLater(
@@ -329,29 +451,50 @@ void main() {
 
   group('Phân quyền và lỗi an toàn', () {
     test('chỉ MANAGER thật trong SQLite được xem thống kê', () async {
-      for (final id in ['student', 'missing', '', 'unknown-role', "' OR 1=1 --"]) {
-        await expectLater(loadStats(managerId: id), throwsA(isA<InsightException>()));
+      for (final id in [
+        'student',
+        'missing',
+        '',
+        'unknown-role',
+        "' OR 1=1 --",
+      ]) {
+        await expectLater(
+          loadStats(managerId: id),
+          throwsA(isA<InsightException>()),
+        );
       }
     });
 
-    test('chỉ STUDENT thật được lấy gợi ý, kể cả với danh sách ca rỗng', () async {
-      for (final id in ['manager', 'missing', '', 'unknown-role', "' OR 1=1 --"]) {
-        for (final requested in <List<RoomSlot>>[
-          [], [RoomSlot(date: firstDay, slot: slots[0])],
+    test(
+      'chỉ STUDENT thật được lấy gợi ý, kể cả với danh sách ca rỗng',
+      () async {
+        for (final id in [
+          'manager',
+          'missing',
+          '',
+          'unknown-role',
+          "' OR 1=1 --",
         ]) {
-          await expectLater(
-            repository.getRoomCandidates(userId: id, slots: requested),
-            throwsA(isA<InsightException>()),
-          );
+          for (final requested in <List<RoomSlot>>[
+            [],
+            [RoomSlot(date: firstDay, slot: slots[0])],
+          ]) {
+            await expectLater(
+              repository.getRoomCandidates(userId: id, slots: requested),
+              throwsA(isA<InsightException>()),
+            );
+          }
         }
-      }
-    });
+      },
+    );
 
     test('quyền được kiểm tra lại khi tài khoản bị đổi vai trò', () async {
       await loadStats();
       await db.update(
-        'users', {'role': AppConstants.roleStudent},
-        where: 'id = ?', whereArgs: ['manager'],
+        'users',
+        {'role': AppConstants.roleStudent},
+        where: 'id = ?',
+        whereArgs: ['manager'],
       );
       await expectLater(loadStats(), throwsA(isA<InsightException>()));
     });
@@ -360,19 +503,26 @@ void main() {
       await db.execute('DROP TABLE bookings');
       await expectLater(
         loadStats(),
-        throwsA(isA<InsightException>().having(
-          (error) => error.message,
-          'message', 'Không thể tải thống kê. Vui lòng thử lại.',
-        )),
+        throwsA(
+          isA<InsightException>().having(
+            (error) => error.message,
+            'message',
+            'Không thể tải thống kê. Vui lòng thử lại.',
+          ),
+        ),
       );
       await expectLater(
         repository.getRoomCandidates(
-          userId: 'student', slots: [RoomSlot(date: firstDay, slot: slots[0])],
+          userId: 'student',
+          slots: [RoomSlot(date: firstDay, slot: slots[0])],
         ),
-        throwsA(isA<InsightException>().having(
-          (error) => error.message,
-          'message', 'Không thể tải phòng trống. Vui lòng thử lại.',
-        )),
+        throwsA(
+          isA<InsightException>().having(
+            (error) => error.message,
+            'message',
+            'Không thể tải phòng trống. Vui lòng thử lại.',
+          ),
+        ),
       );
     });
   });
