@@ -135,7 +135,7 @@ Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại
   - Kiến thức đề cương: Layouts in Flutter, Use ListenableBuilder to update app UI
   - Xong khi: Hiển thị đúng trạng thái đang tải, lỗi (có nút thử lại) và danh sách thẻ bạn học trên Chrome.
   - Phụ thuộc: M1-09, M2-04
-- [ ] M2-06 | Thanh tìm kiếm và bộ lọc môn học
+- [x] M2-06 | Thanh tìm kiếm và bộ lọc môn học (xong 14/12/2026, Khương)
   - Làm gì: Thêm ô tìm kiếm dùng `onChanged`, `FocusNode` và chip lọc theo môn học dùng `setState` cục bộ.
   - File chính: `lib/features/matching/views/matching_screen.dart`
   - Kiến thức đề cương: Add interactivity to your Flutter app, Create and style a text field, Handle changes to a text field, Manage focus in text fields
