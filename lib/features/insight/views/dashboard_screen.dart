@@ -5,6 +5,7 @@ import '../../auth/data/models/user_profile.dart';
 import '../../auth/viewmodels/auth_viewmodel.dart';
 import '../data/insight_repository.dart';
 import '../viewmodels/dashboard_viewmodel.dart';
+import 'widgets/occupancy_bar_chart.dart';
 
 enum _RangePreset { today, week, month, custom }
 
@@ -317,50 +318,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
           const SizedBox(height: 20),
           Text('Tỷ lệ lấp đầy theo phòng', style: theme.textTheme.titleMedium),
           const SizedBox(height: 8),
-          if (vm.roomOccupancies.isEmpty)
-            const Card(
-              child: Padding(
-                padding: EdgeInsets.all(16),
-                child: Text('Chưa có phòng đang hoạt động để thống kê.'),
-              ),
-            )
-          else
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    for (var i = 0; i < vm.roomOccupancies.length; i++) ...[
-                      _RoomOccupancyRow(item: vm.roomOccupancies[i]),
-                      if (i < vm.roomOccupancies.length - 1)
-                        const Divider(height: 20),
-                    ],
-                  ],
-                ),
-              ),
-            ),
+          OccupancyBarChart(occupancies: vm.roomOccupancies),
           const SizedBox(height: 20),
           Text('Phân bố lượt đặt theo ca', style: theme.textTheme.titleMedium),
           const SizedBox(height: 8),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                children: [
-                  for (var i = 0; i < vm.slotDemands.length; i++) ...[
-                    _SlotDemandRow(
-                      demand: vm.slotDemands[i],
-                      isPeak:
-                          peak != null &&
-                          vm.slotDemands[i].bookingCount == peak.bookingCount,
-                    ),
-                    if (i < vm.slotDemands.length - 1)
-                      const Divider(height: 20),
-                  ],
-                ],
-              ),
-            ),
-          ),
+          PeakSlotBarChart(slotDemands: vm.slotDemands),
         ],
       ),
     );
@@ -415,83 +377,6 @@ class _MetricCard extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _RoomOccupancyRow extends StatelessWidget {
-  const _RoomOccupancyRow({required this.item});
-
-  final RoomOccupancy item;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Text(item.roomName, style: theme.textTheme.titleSmall),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              '${item.occupancyPercent.toStringAsFixed(1)}%',
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 4),
-        Text(
-          '${item.occupiedSlots}/${item.totalSlots} ca đã duyệt hoặc check-in',
-          style: theme.textTheme.bodySmall,
-        ),
-      ],
-    );
-  }
-}
-
-class _SlotDemandRow extends StatelessWidget {
-  const _SlotDemandRow({required this.demand, required this.isPeak});
-
-  final SlotDemand demand;
-  final bool isPeak;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(demand.slot, style: theme.textTheme.titleSmall),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              '${demand.bookingCount} lượt',
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: isPeak ? FontWeight.bold : FontWeight.normal,
-                color: isPeak ? theme.colorScheme.primary : null,
-              ),
-            ),
-          ],
-        ),
-        if (isPeak) ...[
-          const SizedBox(height: 2),
-          Text(
-            'Ca cao điểm',
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: theme.colorScheme.primary,
-            ),
-          ),
-        ],
-      ],
     );
   }
 }
