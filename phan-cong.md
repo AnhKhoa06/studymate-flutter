@@ -279,7 +279,7 @@ Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại
   - Kiến thức đề cương: Persist data with SQLite
   - Xong khi: Test `sqflite_common_ffi` xác minh số liệu thống kê khớp với dữ liệu mẫu đặt phòng.
   - Phụ thuộc: M1-02, M4-03, M5-01
-- [ ] M5-03 | RoomSuggestionViewModel cho nhóm học
+- [x] M5-03 | RoomSuggestionViewModel cho nhóm học (xong 15/12/2026, Khang)
   - Làm gì: Lấy giờ rảnh chung của nhóm, kết hợp `InsightRepository` và `RoomScorer` để xuất danh sách phòng gợi ý kèm lý do.
   - File chính: `lib/features/insight/viewmodels/room_suggestion_viewmodel.dart`
   - Kiến thức đề cương: Use ChangeNotifier to update app state
