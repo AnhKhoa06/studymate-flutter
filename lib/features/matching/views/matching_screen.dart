@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../auth/viewmodels/auth_viewmodel.dart';
 import '../data/models/student_match.dart';
 import '../viewmodels/matching_viewmodel.dart';
+import 'student_detail_screen.dart';
 import 'widgets/student_match_card.dart';
 
 /// Màn hình "Tìm bạn": danh sách bạn học xếp theo điểm phù hợp giảm dần,
@@ -348,7 +349,17 @@ class _MatchList extends StatelessWidget {
             itemCount: matches.length,
             separatorBuilder: (_, _) => const SizedBox(height: 4),
             itemBuilder: (context, index) {
-              return StudentMatchCard(match: matches[index]);
+              final match = matches[index];
+              return StudentMatchCard(
+                match: match,
+                // Truyền StudentMatch qua constructor sang màn hình chi tiết.
+                onTap: () => Navigator.push<void>(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => StudentDetailScreen(match: match),
+                  ),
+                ),
+              );
             },
           ),
         ),
