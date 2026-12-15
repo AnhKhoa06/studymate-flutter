@@ -6,7 +6,8 @@ import '../data/models/student_match.dart';
 import '../viewmodels/matching_viewmodel.dart';
 import 'widgets/student_match_card.dart';
 
-/// Màn hình "Tìm bạn": danh sách bạn học xếp theo điểm phù hợp giảm dần.
+/// Màn hình "Tìm bạn": danh sách bạn học xếp theo điểm phù hợp giảm dần,
+/// có ô tìm kiếm và chip lọc theo môn học.
 ///
 /// [viewModel] và [currentUserId] chỉ cần truyền khi kiểm thử. Khi chạy thật,
 /// màn hình lấy `MatchingViewModel` và người dùng đăng nhập từ Provider.
@@ -21,9 +22,19 @@ class MatchingScreen extends StatefulWidget {
 }
 
 class _MatchingScreenState extends State<MatchingScreen> {
+  final _searchController = TextEditingController();
+  final _searchFocusNode = FocusNode();
+
   MatchingViewModel? _viewModel;
   String? _userId;
+
+  // Người dùng đã tải gần nhất: đổi sang người khác thì phải xóa bộ lọc cũ.
+  String? _loadedUserId;
+
+  // Khi giá trị này đổi (đăng nhập người khác, sửa hồ sơ) thì tải lại danh sách.
   Object? _lastTrigger;
+
+  // Chưa bắt đầu tải thì hiện vòng xoay, tránh nháy "danh sách rỗng" một khung hình.
   bool _loadStarted = false;
 
   T? _maybeRead<T>({bool listen = false}) {
@@ -53,11 +64,25 @@ class _MatchingScreenState extends State<MatchingScreen> {
     }
     _lastTrigger = trigger;
 
+    // Tải sau khung hình hiện tại để không gọi notifyListeners lúc đang build.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      // ViewModel nằm ở gốc ứng dụng nên còn giữ bộ lọc của người dùng trước.
+      // Chỉ xóa khi đổi người dùng, sửa hồ sơ của chính mình thì giữ nguyên.
+      if (_loadedUserId != userId) {
+        _clearFilters();
+      }
+      _loadedUserId = userId;
       setState(() => _loadStarted = true);
       viewModel.loadMatches(userId);
     });
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _searchFocusNode.dispose();
+    super.dispose();
   }
 
   void _reload() {
@@ -67,10 +92,24 @@ class _MatchingScreenState extends State<MatchingScreen> {
     }
   }
 
+  // Xóa cả ô nhập lẫn bộ lọc môn trong ViewModel.
+  void _clearFilters() {
+    _searchController.clear();
+    _viewModel?.clearFilters();
+  }
+
+  // Nút X trong ô tìm kiếm: xóa chữ rồi đưa con trỏ về ô để gõ tiếp.
+  void _clearSearch() {
+    _searchController.clear();
+    _viewModel?.setSearchQuery('');
+    _searchFocusNode.requestFocus();
+  }
+
   @override
   Widget build(BuildContext context) {
     final viewModel = _viewModel;
 
+    // Chưa được cấp ViewModel (chỉ xảy ra khi chạy test khung điều hướng).
     if (viewModel == null) {
       return const Center(child: Text('Tìm bạn học phù hợp'));
     }
@@ -81,38 +120,210 @@ class _MatchingScreenState extends State<MatchingScreen> {
       return const Center(child: CircularProgressIndicator());
     }
 
-    return ListenableBuilder(
-      listenable: viewModel,
-      builder: (context, _) {
-        return switch ((viewModel.isLoading, viewModel.error)) {
-          (true, _) => const Center(child: CircularProgressIndicator()),
-          (false, final String message) => _ErrorView(
-            message: message,
-            onRetry: _reload,
+    return Column(
+      children: [
+        // Đặt ngoài ListenableBuilder chính để ô nhập không mất chữ và
+        // focus mỗi khi danh sách chuyển sang trạng thái đang tải.
+        _FilterHeader(
+          viewModel: viewModel,
+          searchController: _searchController,
+          focusNode: _searchFocusNode,
+          onClearSearch: _clearSearch,
+        ),
+        Expanded(
+          child: ListenableBuilder(
+            listenable: viewModel,
+            builder: (context, _) {
+              return switch ((viewModel.isLoading, viewModel.error)) {
+                (true, _) => const Center(child: CircularProgressIndicator()),
+                (false, final String message) => _ErrorView(
+                  message: message,
+                  onRetry: _reload,
+                ),
+                (false, null) => _MatchList(
+                  matches: viewModel.matches,
+                  hasFilters:
+                      viewModel.selectedSubject != null ||
+                      viewModel.searchQuery.trim().isNotEmpty,
+                  onClearFilters: _clearFilters,
+                ),
+              };
+            },
           ),
-          (false, null) => _MatchList(matches: viewModel.matches),
-        };
-      },
+        ),
+      ],
+    );
+  }
+}
+
+/// Ô tìm kiếm và hàng chip lọc môn học phía trên danh sách.
+class _FilterHeader extends StatelessWidget {
+  const _FilterHeader({
+    required this.viewModel,
+    required this.searchController,
+    required this.focusNode,
+    required this.onClearSearch,
+  });
+
+  final MatchingViewModel viewModel;
+  final TextEditingController searchController;
+  final FocusNode focusNode;
+  final VoidCallback onClearSearch;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+      child: Column(
+        children: [
+          TextField(
+            controller: searchController,
+            focusNode: focusNode,
+            textInputAction: TextInputAction.search,
+            // Mỗi lần gõ, ViewModel lọc lại ngay trong bộ nhớ (không truy vấn lại).
+            onChanged: viewModel.setSearchQuery,
+            // Bấm "Tìm" trên bàn phím thì bỏ focus để ẩn bàn phím.
+            onSubmitted: (_) => focusNode.unfocus(),
+            decoration: InputDecoration(
+              hintText: 'Tìm theo tên, lớp hoặc môn học',
+              prefixIcon: const Icon(Icons.search),
+              suffixIcon: ValueListenableBuilder<TextEditingValue>(
+                valueListenable: searchController,
+                builder: (context, value, _) {
+                  if (value.text.isEmpty) return const SizedBox.shrink();
+                  return IconButton(
+                    tooltip: 'Xóa từ khóa',
+                    icon: const Icon(Icons.clear),
+                    onPressed: onClearSearch,
+                  );
+                },
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              isDense: true,
+            ),
+          ),
+          ListenableBuilder(
+            listenable: viewModel,
+            builder: (context, _) {
+              final subjects = viewModel.availableSubjects;
+              if (subjects.isEmpty) return const SizedBox.shrink();
+              return Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: _SubjectFilterBar(
+                  subjects: subjects,
+                  selected: viewModel.selectedSubject,
+                  onChanged: viewModel.setSubjectFilter,
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Hàng chip chọn môn học. Chip nào đang chọn là trạng thái cục bộ (setState),
+/// còn việc lọc thật do ViewModel đảm nhận.
+class _SubjectFilterBar extends StatefulWidget {
+  const _SubjectFilterBar({
+    required this.subjects,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  final List<String> subjects;
+  final String? selected;
+  final ValueChanged<String?> onChanged;
+
+  @override
+  State<_SubjectFilterBar> createState() => _SubjectFilterBarState();
+}
+
+class _SubjectFilterBarState extends State<_SubjectFilterBar> {
+  String? _selected;
+
+  @override
+  void initState() {
+    super.initState();
+    _selected = widget.selected;
+  }
+
+  @override
+  void didUpdateWidget(covariant _SubjectFilterBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Bộ lọc bị xóa từ nơi khác (nút "Xóa bộ lọc") thì bỏ chọn chip theo.
+    if (oldWidget.selected != widget.selected) {
+      _selected = widget.selected;
+    }
+  }
+
+  void _onSelected(String subject, bool isSelected) {
+    final next = isSelected ? subject : null;
+    setState(() => _selected = next);
+    widget.onChanged(next);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          for (final subject in widget.subjects)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: FilterChip(
+                label: Text(subject),
+                selected: _selected == subject,
+                onSelected: (value) => _onSelected(subject, value),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
 
 class _MatchList extends StatelessWidget {
-  const _MatchList({required this.matches});
+  const _MatchList({
+    required this.matches,
+    required this.hasFilters,
+    required this.onClearFilters,
+  });
 
   final List<StudentMatch> matches;
+  final bool hasFilters;
+  final VoidCallback onClearFilters;
 
   @override
   Widget build(BuildContext context) {
     if (matches.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
-          padding: EdgeInsets.all(24),
-          child: Text(
-            'Chưa có bạn học phù hợp.\n'
-            'Hãy cập nhật môn học và giờ rảnh trong hồ sơ.',
-            textAlign: TextAlign.center,
-          ),
+          padding: const EdgeInsets.all(24),
+          child: hasFilters
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text(
+                      'Không tìm thấy bạn học phù hợp với bộ lọc.',
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 12),
+                    TextButton(
+                      onPressed: onClearFilters,
+                      child: const Text('Xóa bộ lọc'),
+                    ),
+                  ],
+                )
+              : const Text(
+                  'Chưa có bạn học phù hợp.\n'
+                  'Hãy cập nhật môn học và giờ rảnh trong hồ sơ.',
+                  textAlign: TextAlign.center,
+                ),
         ),
       );
     }
@@ -131,6 +342,8 @@ class _MatchList extends StatelessWidget {
         ),
         Expanded(
           child: ListView.separated(
+            // Kéo danh sách thì ẩn bàn phím.
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: const EdgeInsets.all(12),
             itemCount: matches.length,
             separatorBuilder: (_, _) => const SizedBox(height: 4),

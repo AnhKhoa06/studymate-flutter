@@ -177,6 +177,31 @@ void main() {
     expect(ids(), ['u_a', 'u_b', 'u_c']);
   });
 
+  test('tìm không dấu và không phân biệt hoa thường', () async {
+    await db.update(
+      'users',
+      {'full_name': 'Đinh Lê Anh'},
+      where: 'id = ?',
+      whereArgs: ['u_c'],
+    );
+    await viewModel.loadMatches('u_me');
+
+    viewModel.setSearchQuery('dinh le');
+    expect(ids(), ['u_c']);
+
+    viewModel.setSearchQuery('LÊ ANH');
+    expect(ids(), ['u_c']);
+
+    viewModel.setSearchQuery('đinh');
+    expect(ids(), ['u_c']);
+  });
+
+  test('tìm môn học không dấu', () async {
+    await viewModel.loadMatches('u_me');
+    viewModel.setSearchQuery('mang');
+    expect(ids(), ['u_b', 'u_c']);
+  });
+
   test('kết hợp lọc môn và từ khóa, vẫn giữ thứ tự điểm', () async {
     await viewModel.loadMatches('u_me');
 

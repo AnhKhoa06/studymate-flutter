@@ -4,6 +4,31 @@ import '../data/match_criterion.dart';
 import '../data/matching_repository.dart';
 import '../data/models/student_match.dart';
 
+// Bảng chữ cái tiếng Việt có dấu -> chữ gốc, để tìm kiếm không cần gõ dấu.
+const Map<String, String> _vietnameseGroups = {
+  'a': 'àáạảãâầấậẩẫăằắặẳẵ',
+  'e': 'èéẹẻẽêềếệểễ',
+  'i': 'ìíịỉĩ',
+  'o': 'òóọỏõôồốộổỗơờớợởỡ',
+  'u': 'ùúụủũưừứựửữ',
+  'y': 'ỳýỵỷỹ',
+  'd': 'đ',
+};
+
+final Map<String, String> _accentMap = {
+  for (final group in _vietnameseGroups.entries)
+    for (final char in group.value.split('')) char: group.key,
+};
+
+/// Chuyển về chữ thường và bỏ dấu, ví dụ "Đinh Lê" -> "dinh le".
+String _normalize(String text) {
+  final buffer = StringBuffer();
+  for (final char in text.toLowerCase().split('')) {
+    buffer.write(_accentMap[char] ?? char);
+  }
+  return buffer.toString();
+}
+
 /// ViewModel quản lý danh sách bạn học: tải, chấm điểm, sắp xếp và lọc.
 /// Không import widget nào: View lắng nghe qua ListenableBuilder.
 class MatchingViewModel extends ChangeNotifier {
@@ -31,7 +56,7 @@ class MatchingViewModel extends ChangeNotifier {
   /// Danh sách đang hiển thị sau khi áp dụng bộ lọc môn và từ khóa.
   List<StudentMatch> get matches {
     final subject = _selectedSubject?.trim().toLowerCase();
-    final query = _searchQuery.trim().toLowerCase();
+    final query = _normalize(_searchQuery.trim());
 
     return _allMatches.where((match) {
       if (subject != null && subject.isNotEmpty) {
@@ -106,7 +131,8 @@ class MatchingViewModel extends ChangeNotifier {
     _notify();
   }
 
-  /// Cập nhật từ khóa tìm kiếm (tên, lớp, khoa hoặc môn học).
+  /// Cập nhật từ khóa tìm kiếm (tên, lớp, khoa hoặc môn học), không phân biệt
+  /// hoa thường và không cần gõ dấu.
   void setSearchQuery(String query) {
     _searchQuery = query;
     _notify();
@@ -120,7 +146,7 @@ class MatchingViewModel extends ChangeNotifier {
   }
 
   bool _matchesQuery(StudentMatch match, String query) {
-    bool contains(String text) => text.toLowerCase().contains(query);
+    bool contains(String text) => _normalize(text).contains(query);
 
     return contains(match.fullName) ||
         contains(match.className) ||

@@ -237,6 +237,192 @@ void main() {
 
       expect(repository.loadCount, 2);
     });
+
+    group('tìm kiếm và lọc', () {
+      Finder chip(String subject) => find.widgetWithText(FilterChip, subject);
+
+      TextField searchField(WidgetTester tester) {
+        return tester.widget<TextField>(find.byType(TextField));
+      }
+
+      Future<void> pumpLoaded(WidgetTester tester) async {
+        await pumpScreen(tester);
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('có ô tìm kiếm và chip theo từng môn sau khi tải', (
+        tester,
+      ) async {
+        await pumpLoaded(tester);
+
+        expect(find.byType(TextField), findsOneWidget);
+        expect(chip('Flutter'), findsOneWidget);
+        expect(chip('Mạng máy tính'), findsOneWidget);
+      });
+
+      testWidgets('gõ từ khóa lọc ngay danh sách, bấm X thì xóa và focus lại', (
+        tester,
+      ) async {
+        await pumpLoaded(tester);
+
+        await tester.enterText(find.byType(TextField), 'Bình');
+        await tester.pump();
+        expect(find.text('Bạn Bình'), findsOneWidget);
+        expect(find.text('Bạn An'), findsNothing);
+
+        await tester.tap(find.byIcon(Icons.clear));
+        await tester.pump();
+
+        expect(searchField(tester).controller!.text, isEmpty);
+        expect(searchField(tester).focusNode!.hasFocus, isTrue);
+        expect(find.byType(StudentMatchCard), findsNWidgets(2));
+        // Hết chữ thì nút X biến mất.
+        expect(find.byIcon(Icons.clear), findsNothing);
+      });
+
+      testWidgets('gõ không dấu và không viết hoa vẫn tìm được', (
+        tester,
+      ) async {
+        await pumpLoaded(tester);
+
+        await tester.enterText(find.byType(TextField), 'BINH');
+        await tester.pump();
+
+        expect(find.text('Bạn Bình'), findsOneWidget);
+        expect(find.text('Bạn An'), findsNothing);
+      });
+
+      testWidgets('chọn chip môn thì lọc, bấm lại thì bỏ lọc', (tester) async {
+        await pumpLoaded(tester);
+
+        await tester.tap(chip('Mạng máy tính'));
+        await tester.pump();
+
+        expect(find.text('Bạn Bình'), findsOneWidget);
+        expect(find.text('Bạn An'), findsNothing);
+        expect(
+          tester.widget<FilterChip>(chip('Mạng máy tính')).selected,
+          isTrue,
+        );
+
+        await tester.tap(chip('Mạng máy tính'));
+        await tester.pump();
+
+        expect(find.byType(StudentMatchCard), findsNWidgets(2));
+        expect(
+          tester.widget<FilterChip>(chip('Mạng máy tính')).selected,
+          isFalse,
+        );
+      });
+
+      testWidgets('không có kết quả thì hiện thông báo và nút Xóa bộ lọc', (
+        tester,
+      ) async {
+        await pumpLoaded(tester);
+
+        await tester.enterText(find.byType(TextField), 'zzz');
+        await tester.pump();
+
+        expect(
+          find.text('Không tìm thấy bạn học phù hợp với bộ lọc.'),
+          findsOneWidget,
+        );
+        expect(find.byType(StudentMatchCard), findsNothing);
+
+        await tester.tap(find.text('Xóa bộ lọc'));
+        await tester.pump();
+
+        expect(searchField(tester).controller!.text, isEmpty);
+        expect(find.byType(StudentMatchCard), findsNWidgets(2));
+      });
+
+      testWidgets('Xóa bộ lọc cũng bỏ chọn chip môn', (tester) async {
+        await pumpLoaded(tester);
+
+        await tester.tap(chip('Flutter'));
+        await tester.pump();
+        await tester.enterText(find.byType(TextField), 'zzz');
+        await tester.pump();
+
+        await tester.tap(find.text('Xóa bộ lọc'));
+        await tester.pump();
+
+        expect(tester.widget<FilterChip>(chip('Flutter')).selected, isFalse);
+        expect(find.byType(StudentMatchCard), findsNWidgets(2));
+      });
+
+      testWidgets('bấm Tìm trên bàn phím thì ô tìm kiếm bỏ focus', (
+        tester,
+      ) async {
+        await pumpLoaded(tester);
+
+        await tester.tap(find.byType(TextField));
+        await tester.pump();
+        expect(searchField(tester).focusNode!.hasFocus, isTrue);
+
+        await tester.testTextInput.receiveAction(TextInputAction.search);
+        await tester.pump();
+
+        expect(searchField(tester).focusNode!.hasFocus, isFalse);
+      });
+
+      testWidgets('đổi sang người dùng khác thì xóa bộ lọc của người trước', (
+        tester,
+      ) async {
+        final authVm = AuthViewModel(authRepository: FakeAuthRepository());
+        authVm.setCurrentUser(buildProfile('u_me'));
+        await tester.pumpWidget(
+          MultiProvider(
+            providers: [
+              ChangeNotifierProvider<AuthViewModel>.value(value: authVm),
+              ChangeNotifierProvider<MatchingViewModel>.value(value: viewModel),
+            ],
+            child: const MaterialApp(home: Scaffold(body: MatchingScreen())),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.enterText(find.byType(TextField), 'Bình');
+        await tester.pump();
+        expect(find.byType(StudentMatchCard), findsNWidgets(1));
+
+        authVm.setCurrentUser(buildProfile('u_other'));
+        await tester.pumpAndSettle();
+
+        expect(repository.lastUserId, 'u_other');
+        expect(searchField(tester).controller!.text, isEmpty);
+        expect(viewModel.searchQuery, isEmpty);
+        expect(find.byType(StudentMatchCard), findsNWidgets(2));
+      });
+
+      testWidgets('sửa hồ sơ của chính mình thì giữ nguyên bộ lọc', (
+        tester,
+      ) async {
+        final authVm = AuthViewModel(authRepository: FakeAuthRepository());
+        authVm.setCurrentUser(buildProfile('u_me'));
+        await tester.pumpWidget(
+          MultiProvider(
+            providers: [
+              ChangeNotifierProvider<AuthViewModel>.value(value: authVm),
+              ChangeNotifierProvider<MatchingViewModel>.value(value: viewModel),
+            ],
+            child: const MaterialApp(home: Scaffold(body: MatchingScreen())),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.enterText(find.byType(TextField), 'Bình');
+        await tester.pump();
+
+        authVm.setCurrentUser(buildProfile('u_me', level: 'ADVANCED'));
+        await tester.pumpAndSettle();
+
+        expect(repository.loadCount, 2);
+        expect(searchField(tester).controller!.text, 'Bình');
+        expect(find.byType(StudentMatchCard), findsNWidgets(1));
+        expect(find.text('Bạn Bình'), findsOneWidget);
+      });
+    });
   });
 
   group('StudentMatchCard', () {
