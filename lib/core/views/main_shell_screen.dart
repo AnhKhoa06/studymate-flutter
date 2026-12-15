@@ -5,6 +5,9 @@ import '../../features/auth/viewmodels/auth_viewmodel.dart';
 import '../../features/auth/viewmodels/theme_viewmodel.dart';
 import '../../features/auth/views/login_screen.dart';
 import '../../features/auth/views/profile_screen.dart';
+import '../../features/insight/data/insight_repository.dart';
+import '../../features/insight/viewmodels/room_suggestion_viewmodel.dart';
+import '../../features/insight/views/room_suggestion_screen.dart';
 import '../../features/matching/views/matching_screen.dart';
 import '../../features/notification/viewmodels/notification_viewmodel.dart';
 import '../../features/notification/views/notification_screen.dart';
@@ -12,7 +15,9 @@ import '../../features/room/views/room_list_screen.dart';
 
 /// Khung điều hướng chính sau khi đăng nhập, phân nhánh tab theo vai trò.
 class MainShellScreen extends StatefulWidget {
-  const MainShellScreen({super.key});
+  const MainShellScreen({super.key, this.insightRepository});
+
+  final InsightRepository? insightRepository;
 
   @override
   State<MainShellScreen> createState() => _MainShellScreenState();
@@ -44,6 +49,22 @@ class _MainShellScreenState extends State<MainShellScreen> {
       return Provider.of<NotificationViewModel>(context, listen: false);
     } on ProviderNotFoundException {
       return null;
+    }
+  }
+
+  Future<void> _openRoomSuggestions() async {
+    if (!context.read<AuthViewModel>().isStudent) return;
+    final viewModel = RoomSuggestionViewModel(
+      insightRepository: widget.insightRepository ?? InsightRepository(),
+    );
+    try {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute(
+          builder: (_) => RoomSuggestionScreen(viewModel: viewModel),
+        ),
+      );
+    } finally {
+      viewModel.dispose();
     }
   }
 
@@ -143,6 +164,12 @@ class _MainShellScreenState extends State<MainShellScreen> {
       appBar: AppBar(
         title: Text(currentTab.label),
         actions: [
+          if (authVm.isStudent && safeIndex == 2)
+            IconButton(
+              tooltip: 'Gợi ý phòng',
+              onPressed: _openRoomSuggestions,
+              icon: const Icon(Icons.auto_awesome_outlined),
+            ),
           IconButton(
             tooltip: themeVm.isDarkMode ? 'Giao diện sáng' : 'Giao diện tối',
             onPressed: themeVm.toggleTheme,

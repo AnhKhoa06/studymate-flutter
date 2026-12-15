@@ -10,6 +10,19 @@ import 'package:studymate/features/auth/data/models/user_profile.dart';
 import 'package:studymate/features/auth/viewmodels/auth_viewmodel.dart';
 import 'package:studymate/features/auth/viewmodels/theme_viewmodel.dart';
 import 'package:studymate/features/auth/views/login_screen.dart';
+import 'package:studymate/features/group/data/models/study_group.dart';
+import 'package:studymate/features/insight/data/insight_repository.dart';
+import 'package:studymate/features/insight/views/room_suggestion_screen.dart';
+
+class _FakeInsightRepository extends InsightRepository {
+  int loadCount = 0;
+
+  @override
+  Future<List<StudyGroup>> getSuggestionGroups({required String userId}) async {
+    loadCount++;
+    return const [];
+  }
+}
 
 class _FakeAuthRepository implements AuthRepository {
   @override
@@ -53,12 +66,14 @@ class _FakeAuthRepository implements AuthRepository {
 void main() {
   late AuthViewModel authVm;
   late ThemeViewModel themeVm;
+  late _FakeInsightRepository insightRepository;
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await PreferencesService.create();
     authVm = AuthViewModel(authRepository: _FakeAuthRepository());
     themeVm = ThemeViewModel(prefs);
+    insightRepository = _FakeInsightRepository();
   });
 
   UserProfile buildUser(String role) {
@@ -84,7 +99,9 @@ void main() {
         ChangeNotifierProvider<ThemeViewModel>.value(value: themeVm),
         ChangeNotifierProvider<AuthViewModel>.value(value: authVm),
       ],
-      child: const MaterialApp(home: MainShellScreen()),
+      child: MaterialApp(
+        home: MainShellScreen(insightRepository: insightRepository),
+      ),
     );
   }
 
@@ -119,5 +136,52 @@ void main() {
     );
     expect(navBar.items.length, 4);
     expect(find.text('Duyệt yêu cầu đặt phòng'), findsOneWidget);
+  });
+
+  testWidgets('STUDENT mở gợi ý từ tab Phòng và quay lại đúng tab', (
+    tester,
+  ) async {
+    authVm.setCurrentUser(buildUser(AppConstants.roleStudent));
+    await tester.pumpWidget(buildApp());
+    expect(find.byTooltip('Gợi ý phòng'), findsNothing);
+
+    await tester.tap(find.text('Phòng'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Gợi ý phòng'), findsOneWidget);
+    await tester.tap(find.byTooltip('Gợi ý phòng'));
+    await tester.pumpAndSettle();
+    expect(find.byType(RoomSuggestionScreen), findsOneWidget);
+    expect(insightRepository.loadCount, 1);
+    expect(
+      find.textContaining('Bạn chưa tham gia nhóm học nào.'),
+      findsOneWidget,
+    );
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(RoomSuggestionScreen), findsNothing);
+    expect(
+      tester
+          .widget<BottomNavigationBar>(find.byType(BottomNavigationBar))
+          .currentIndex,
+      2,
+    );
+
+    // Mỗi lần mở tạo một ViewModel mới, không dùng lại instance đã dispose.
+    await tester.tap(find.byTooltip('Gợi ý phòng'));
+    await tester.pumpAndSettle();
+    expect(insightRepository.loadCount, 2);
+    expect(find.byType(RoomSuggestionScreen), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('MANAGER không thấy nút gợi ý trong tab Phòng', (tester) async {
+    authVm.setCurrentUser(buildUser(AppConstants.roleManager));
+    await tester.pumpWidget(buildApp());
+    await tester.tap(find.text('Phòng'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Gợi ý phòng'), findsNothing);
+    expect(insightRepository.loadCount, 0);
   });
 }
