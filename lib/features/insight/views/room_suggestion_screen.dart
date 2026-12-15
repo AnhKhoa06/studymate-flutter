@@ -3,6 +3,9 @@ import 'package:provider/provider.dart';
 
 import '../../auth/data/models/user_profile.dart';
 import '../../auth/viewmodels/auth_viewmodel.dart';
+import '../../group/data/models/study_group.dart';
+import '../../room/data/models/room_booking.dart';
+import '../../room/views/room_detail_screen.dart';
 import '../data/room_scorer.dart';
 import '../viewmodels/room_suggestion_viewmodel.dart';
 
@@ -28,6 +31,7 @@ class _RoomSuggestionScreenState extends State<RoomSuggestionScreen> {
   UserProfile? _user;
   bool _initialized = false;
   bool _loadStarted = false;
+  bool _isNavigating = false;
   int _loadGeneration = 0;
   final Set<String> _selectedEquipment = {};
 
@@ -105,6 +109,49 @@ class _RoomSuggestionScreenState extends State<RoomSuggestionScreen> {
       }
     });
     widget.viewModel.setEquipmentFilter(_selectedEquipment);
+  }
+
+  /// Đặt nhóm đang chọn lên đầu danh sách để RoomDetailScreen chọn sẵn đúng nhóm.
+  List<StudyGroup> _orderedGroupsForBooking() {
+    final vm = widget.viewModel;
+    final selectedId = vm.selectedGroupId;
+    if (selectedId == null) return vm.groups;
+    return [
+      for (final group in vm.groups)
+        if (group.id == selectedId) group,
+      for (final group in vm.groups)
+        if (group.id != selectedId) group,
+    ];
+  }
+
+  Future<void> _openBooking({
+    required RoomScore score,
+    required RoomSlot slot,
+  }) async {
+    final user = _user;
+    if (_isNavigating || user == null || !user.isStudent) return;
+    _isNavigating = true;
+    try {
+      final orderedGroups = _orderedGroupsForBooking();
+      final created = await Navigator.push<RoomBooking>(
+        context,
+        MaterialPageRoute(
+          builder: (_) => RoomDetailScreen(
+            room: score.room,
+            initialDate: slot.date,
+            initialSlot: slot.slot,
+            initialGroups: orderedGroups.isEmpty ? null : orderedGroups,
+            currentUserId: user.id,
+            currentUserReputation: user.reputationScore,
+          ),
+        ),
+      );
+      if (created != null && mounted && _user?.isStudent == true) {
+        await _load();
+      }
+    } finally {
+      _isNavigating = false;
+    }
   }
 
   @override
@@ -242,7 +289,11 @@ class _RoomSuggestionScreenState extends State<RoomSuggestionScreen> {
               '${vm.suggestions.length} phòng, xếp theo điểm phù hợp giảm dần',
             ),
             const SizedBox(height: 8),
-            for (final score in vm.suggestions) _SuggestionCard(score: score),
+            for (final score in vm.suggestions)
+              _SuggestionCard(
+                score: score,
+                onSelectSlot: (slot) => _openBooking(score: score, slot: slot),
+              ),
           ],
         ],
       ],
@@ -251,50 +302,83 @@ class _RoomSuggestionScreenState extends State<RoomSuggestionScreen> {
 }
 
 class _SuggestionCard extends StatelessWidget {
-  const _SuggestionCard({required this.score});
+  const _SuggestionCard({required this.score, required this.onSelectSlot});
 
   final RoomScore score;
+  final ValueChanged<RoomSlot> onSelectSlot;
 
   @override
   Widget build(BuildContext context) {
     final room = score.room;
+    final firstSlot = score.matchingSlots.isEmpty
+        ? null
+        : score.matchingSlots.first;
     return Card(
+      clipBehavior: Clip.antiAlias,
       margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Text(
-                    room.name,
-                    style: Theme.of(context).textTheme.titleLarge,
+      child: InkWell(
+        onTap: firstSlot == null ? null : () => onSelectSlot(firstSlot),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Text(
+                      room.name,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
                   ),
+                  const SizedBox(width: 8),
+                  Text(
+                    '${score.totalScore.toStringAsFixed(1)}/100',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ],
+              ),
+              if (room.building.isNotEmpty) Text(room.building),
+              Text('Sức chứa: ${room.capacity} người'),
+              const SizedBox(height: 8),
+              Text(
+                'Thiết bị: ${room.equipment.isEmpty ? 'Chưa có' : room.equipment.join(', ')}',
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'Lý do gợi ý',
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              for (final reason in score.reasons) Text('• $reason'),
+              const SizedBox(height: 12),
+              Text('Ca phù hợp', style: Theme.of(context).textTheme.titleSmall),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                children: [
+                  for (final slot in score.matchingSlots)
+                    ActionChip(
+                      avatar: const Icon(Icons.schedule, size: 16),
+                      label: Text('${_displayDate(slot.date)} • ${slot.slot}'),
+                      onPressed: () => onSelectSlot(slot),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Align(
+                alignment: Alignment.centerRight,
+                child: FilledButton.tonalIcon(
+                  onPressed: firstSlot == null
+                      ? null
+                      : () => onSelectSlot(firstSlot),
+                  icon: const Icon(Icons.event_available),
+                  label: const Text('Đặt phòng'),
                 ),
-                const SizedBox(width: 8),
-                Text(
-                  '${score.totalScore.toStringAsFixed(1)}/100',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ],
-            ),
-            if (room.building.isNotEmpty) Text(room.building),
-            Text('Sức chứa: ${room.capacity} người'),
-            const SizedBox(height: 8),
-            Text(
-              'Thiết bị: ${room.equipment.isEmpty ? 'Chưa có' : room.equipment.join(', ')}',
-            ),
-            const SizedBox(height: 12),
-            Text('Lý do gợi ý', style: Theme.of(context).textTheme.titleSmall),
-            for (final reason in score.reasons) Text('• $reason'),
-            const SizedBox(height: 12),
-            Text('Ca phù hợp', style: Theme.of(context).textTheme.titleSmall),
-            for (final slot in score.matchingSlots)
-              Text('${_displayDate(slot.date)} • ${slot.slot}'),
-          ],
+              ),
+            ],
+          ),
         ),
       ),
     );

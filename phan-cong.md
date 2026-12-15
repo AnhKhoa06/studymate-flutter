@@ -291,7 +291,7 @@ Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại
   - Kiến thức đề cương: Layouts in Flutter, Add interactivity to your Flutter app, Use ListenableBuilder to update app UI
   - Xong khi: Hiển thị rõ điểm/lý do gợi ý từng phòng và lọc theo thiết bị hoạt động trên Chrome.
   - Phụ thuộc: M1-09, M5-03
-- [ ] M5-05 | Điều hướng từ gợi ý phòng sang đặt phòng
+- [x] M5-05 | Điều hướng từ gợi ý phòng sang đặt phòng (xong 16/12/2026, Khang)
   - Làm gì: Khi bấm chọn một phòng gợi ý, dùng `Navigator.push` truyền sẵn phòng, ngày và ca sang màn hình đặt phòng của Module 4.
   - File chính: `lib/features/insight/views/room_suggestion_screen.dart`
   - Kiến thức đề cương: Navigate to a new screen and back, Send data to a new screen
