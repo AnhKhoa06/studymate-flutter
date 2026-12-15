@@ -12,15 +12,40 @@ import 'package:studymate/features/auth/viewmodels/theme_viewmodel.dart';
 import 'package:studymate/features/auth/views/login_screen.dart';
 import 'package:studymate/features/group/data/models/study_group.dart';
 import 'package:studymate/features/insight/data/insight_repository.dart';
+import 'package:studymate/features/insight/views/dashboard_screen.dart';
 import 'package:studymate/features/insight/views/room_suggestion_screen.dart';
 
 class _FakeInsightRepository extends InsightRepository {
   int loadCount = 0;
+  int dashboardLoadCount = 0;
 
   @override
   Future<List<StudyGroup>> getSuggestionGroups({required String userId}) async {
     loadCount++;
     return const [];
+  }
+
+  @override
+  Future<DashboardStats> getDashboardStats({
+    required String managerId,
+    required DateTime startDate,
+    required DateTime endDate,
+  }) async {
+    dashboardLoadCount++;
+    return DashboardStats(
+      startDate: startDate,
+      endDate: endDate,
+      roomOccupancies: const [
+        RoomOccupancy(
+          roomId: 'r1',
+          roomName: 'A101',
+          occupiedSlots: 3,
+          totalSlots: 35,
+        ),
+      ],
+      slotDemands: const [SlotDemand(slot: '09:00-11:00', bookingCount: 3)],
+      pendingCount: 2,
+    );
   }
 }
 
@@ -183,5 +208,26 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byTooltip('Gợi ý phòng'), findsNothing);
     expect(insightRepository.loadCount, 0);
+  });
+
+  testWidgets('MANAGER mở tab Thống kê thấy DashboardScreen và làm mới được', (
+    tester,
+  ) async {
+    authVm.setCurrentUser(buildUser(AppConstants.roleManager));
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Thống kê'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(DashboardScreen), findsOneWidget);
+    expect(find.text('Yêu cầu chờ duyệt'), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
+    expect(find.text('A101'), findsOneWidget);
+
+    final countBefore = insightRepository.dashboardLoadCount;
+    await tester.tap(find.byTooltip('Làm mới thống kê'));
+    await tester.pumpAndSettle();
+    expect(insightRepository.dashboardLoadCount, countBefore + 1);
   });
 }

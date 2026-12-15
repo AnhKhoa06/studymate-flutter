@@ -6,7 +6,9 @@ import '../../features/auth/viewmodels/theme_viewmodel.dart';
 import '../../features/auth/views/login_screen.dart';
 import '../../features/auth/views/profile_screen.dart';
 import '../../features/insight/data/insight_repository.dart';
+import '../../features/insight/viewmodels/dashboard_viewmodel.dart';
 import '../../features/insight/viewmodels/room_suggestion_viewmodel.dart';
+import '../../features/insight/views/dashboard_screen.dart';
 import '../../features/insight/views/room_suggestion_screen.dart';
 import '../../features/matching/views/matching_screen.dart';
 import '../../features/notification/viewmodels/notification_viewmodel.dart';
@@ -26,6 +28,28 @@ class MainShellScreen extends StatefulWidget {
 class _MainShellScreenState extends State<MainShellScreen> {
   int _selectedIndex = 0;
   String? _loadedNotificationUserId;
+  DashboardViewModel? _dashboardViewModel;
+
+  DashboardViewModel _ensureDashboardViewModel() {
+    return _dashboardViewModel ??= DashboardViewModel(
+      insightRepository: widget.insightRepository ?? InsightRepository(),
+    );
+  }
+
+  @override
+  void didUpdateWidget(MainShellScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.insightRepository != widget.insightRepository) {
+      _dashboardViewModel?.dispose();
+      _dashboardViewModel = null;
+    }
+  }
+
+  @override
+  void dispose() {
+    _dashboardViewModel?.dispose();
+    super.dispose();
+  }
 
   @override
   void didChangeDependencies() {
@@ -70,8 +94,8 @@ class _MainShellScreenState extends State<MainShellScreen> {
 
   List<_ShellTab> _buildTabs({required bool isManager}) {
     if (isManager) {
-      return const [
-        _ShellTab(
+      return [
+        const _ShellTab(
           label: 'Yêu cầu',
           icon: Icons.fact_check_outlined,
           activeIcon: Icons.fact_check,
@@ -81,7 +105,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
             icon: Icons.fact_check_outlined,
           ),
         ),
-        _ShellTab(
+        const _ShellTab(
           label: 'Phòng',
           icon: Icons.meeting_room_outlined,
           activeIcon: Icons.meeting_room,
@@ -91,13 +115,9 @@ class _MainShellScreenState extends State<MainShellScreen> {
           label: 'Thống kê',
           icon: Icons.bar_chart_outlined,
           activeIcon: Icons.bar_chart,
-          page: _ModulePlaceholderView(
-            title: 'Dashboard thống kê',
-            subtitle: 'Module 5 — Gợi ý và thống kê',
-            icon: Icons.bar_chart_outlined,
-          ),
+          page: DashboardScreen(viewModel: _ensureDashboardViewModel()),
         ),
-        _ShellTab(
+        const _ShellTab(
           label: 'Cá nhân',
           icon: Icons.person_outline,
           activeIcon: Icons.person,
@@ -179,6 +199,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
             tooltip: 'Đăng xuất',
             onPressed: () {
               notificationVm?.clear();
+              _dashboardViewModel?.clear();
               authVm.logout();
             },
             icon: const Icon(Icons.logout),
@@ -193,9 +214,13 @@ class _MainShellScreenState extends State<MainShellScreen> {
         type: BottomNavigationBarType.fixed,
         currentIndex: safeIndex,
         onTap: (index) {
+          final previousIndex = _selectedIndex;
           setState(() {
             _selectedIndex = index;
           });
+          if (authVm.isManager && index == 2 && previousIndex != 2) {
+            _dashboardViewModel?.refresh();
+          }
         },
         items: tabs
             .map(
