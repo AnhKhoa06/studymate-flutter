@@ -267,7 +267,7 @@ Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại
   - Phụ thuộc: M1-09, M4-04
 
 ### Module 5: Gợi ý và thống kê — Phụ trách: Khang
-- [ ] M5-01 | Thuật toán chấm điểm gợi ý phòng + unit test (làm ngay được)
+- [x] M5-01 | Thuật toán chấm điểm gợi ý phòng + unit test (làm ngay được) (xong 15/12/2026, Khang)
   - Làm gì: Viết hàm xếp hạng phòng dựa trên sức chứa phù hợp sĩ số nhóm, thiết bị đáp ứng và độ khớp ca trống với giờ rảnh chung.
   - File chính: `lib/features/insight/data/room_scorer.dart`, `test/features/insight/room_scorer_test.dart`
   - Kiến thức đề cương: Set up your project
