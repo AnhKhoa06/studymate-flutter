@@ -303,7 +303,7 @@ Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại
   - Kiến thức đề cương: Use ChangeNotifier to update app state
   - Xong khi: Tải và làm mới số liệu thống kê chính xác theo dữ liệu SQLite hiện tại.
   - Phụ thuộc: M5-02
-- [ ] M5-07 | Màn hình Dashboard tổng quan cho MANAGER
+- [x] M5-07 | Màn hình Dashboard tổng quan cho MANAGER (xong 16/12/2026, Khang)
   - Làm gì: Xây dựng giao diện Dashboard bằng `ListenableBuilder` hiển thị các thẻ số liệu tổng quan và số yêu cầu chờ duyệt.
   - File chính: `lib/features/insight/views/dashboard_screen.dart`
   - Kiến thức đề cương: Layouts in Flutter, Use ListenableBuilder to update app UI
