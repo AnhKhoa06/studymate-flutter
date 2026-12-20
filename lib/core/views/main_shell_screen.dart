@@ -13,6 +13,7 @@ import '../../features/insight/views/room_suggestion_screen.dart';
 import '../../features/matching/views/matching_screen.dart';
 import '../../features/notification/viewmodels/notification_viewmodel.dart';
 import '../../features/notification/views/notification_screen.dart';
+import '../../features/room/views/booking_approval_screen.dart';
 import '../../features/room/views/room_list_screen.dart';
 
 /// Khung điều hướng chính sau khi đăng nhập, phân nhánh tab theo vai trò.
@@ -99,11 +100,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
           label: 'Yêu cầu',
           icon: Icons.fact_check_outlined,
           activeIcon: Icons.fact_check,
-          page: _ModulePlaceholderView(
-            title: 'Duyệt yêu cầu đặt phòng',
-            subtitle: 'Module 4 — Phòng và đặt phòng',
-            icon: Icons.fact_check_outlined,
-          ),
+          page: BookingApprovalScreen(),
         ),
         const _ShellTab(
           label: 'Phòng',

@@ -14,6 +14,7 @@ import 'package:studymate/features/group/data/models/study_group.dart';
 import 'package:studymate/features/insight/data/insight_repository.dart';
 import 'package:studymate/features/insight/views/dashboard_screen.dart';
 import 'package:studymate/features/insight/views/room_suggestion_screen.dart';
+import 'package:studymate/features/room/views/booking_approval_screen.dart';
 
 class _FakeInsightRepository extends InsightRepository {
   int loadCount = 0;
@@ -160,7 +161,8 @@ void main() {
       find.byType(BottomNavigationBar),
     );
     expect(navBar.items.length, 4);
-    expect(find.text('Duyệt yêu cầu đặt phòng'), findsOneWidget);
+    expect(find.byType(BookingApprovalScreen), findsOneWidget);
+    expect(find.text('Yêu cầu đang chờ duyệt'), findsOneWidget);
   });
 
   testWidgets('STUDENT mở gợi ý từ tab Phòng và quay lại đúng tab', (
