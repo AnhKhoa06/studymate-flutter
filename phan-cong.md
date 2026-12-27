@@ -197,7 +197,7 @@ Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại
   - Kiến thức đề cương: Navigate to a new screen and back, Send data to a new screen, Layouts in Flutter
   - Xong khi: `LEADER` mời/xóa được thành viên; `MEMBER` chỉ thấy nút rời nhóm; giờ rảnh chung hiển thị đúng.
   - Phụ thuộc: M2-08, M3-06
-- [ ] M3-08 | Màn hình ghi chú buổi học
+- [x] M3-08 | Màn hình ghi chú buổi học (xong 27/12/2026, Huy)
   - Làm gì: Cho phép tạo, xem, sửa, xóa ghi chú của nhóm với `TextFormField`, `TextEditingController` và lưu qua `NotesStorage`.
   - File chính: `lib/features/group/views/group_notes_screen.dart`
   - Kiến thức đề cương: Create and style a text field, Retrieve the value of a text field, Read and write files
