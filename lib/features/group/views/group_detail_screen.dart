@@ -7,6 +7,7 @@ import '../../matching/viewmodels/matching_viewmodel.dart';
 import '../../matching/views/select_student_screen.dart';
 import '../data/models/study_group.dart';
 import '../viewmodels/group_viewmodel.dart';
+import 'group_notes_screen.dart';
 
 /// Màn hình chi tiết nhóm học: thành viên, giờ rảnh chung và thao tác theo vai trò.
 class GroupDetailScreen extends StatefulWidget {
@@ -227,9 +228,12 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
                 IconButton(
                   tooltip: 'Ghi chú buổi học',
                   onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Màn hình ghi chú sẽ mở ở bước M3-08.'),
+                    Navigator.of(context).push<void>(
+                      MaterialPageRoute(
+                        builder: (_) => GroupNotesScreen(
+                          groupId: selected.id,
+                          groupName: selected.name,
+                        ),
                       ),
                     );
                   },
