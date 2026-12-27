@@ -12,6 +12,8 @@ import 'features/auth/data/auth_repository.dart';
 import 'features/auth/viewmodels/auth_viewmodel.dart';
 import 'features/auth/viewmodels/theme_viewmodel.dart';
 import 'features/auth/views/login_screen.dart';
+import 'features/group/data/group_repository.dart';
+import 'features/group/viewmodels/group_viewmodel.dart';
 import 'features/matching/data/matching_repository.dart';
 import 'features/matching/viewmodels/matching_viewmodel.dart';
 import 'features/notification/data/notification_repository.dart';
@@ -32,12 +34,14 @@ Future<void> main() async {
     preferencesService: prefsService,
   );
   final notificationRepository = NotificationRepository(database: database);
+  final groupRepository = GroupRepository(database: database);
 
   runApp(
     MultiProvider(
       providers: [
         Provider<AuthRepository>.value(value: authRepository),
         Provider<NotificationRepository>.value(value: notificationRepository),
+        Provider<GroupRepository>.value(value: groupRepository),
         ChangeNotifierProvider<ThemeViewModel>(
           create: (_) => ThemeViewModel(prefsService),
         ),
@@ -50,6 +54,12 @@ Future<void> main() async {
         ChangeNotifierProvider<NotificationViewModel>(
           create: (_) => NotificationViewModel(
             notificationRepository: notificationRepository,
+          ),
+        ),
+        ChangeNotifierProvider<GroupViewModel>(
+          create: (context) => GroupViewModel(
+            groupRepository: groupRepository,
+            notificationViewModel: context.read<NotificationViewModel>(),
           ),
         ),
         ChangeNotifierProvider<MatchingViewModel>(

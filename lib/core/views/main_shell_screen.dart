@@ -5,6 +5,8 @@ import '../../features/auth/viewmodels/auth_viewmodel.dart';
 import '../../features/auth/viewmodels/theme_viewmodel.dart';
 import '../../features/auth/views/login_screen.dart';
 import '../../features/auth/views/profile_screen.dart';
+import '../../features/group/viewmodels/group_viewmodel.dart';
+import '../../features/group/views/group_list_screen.dart';
 import '../../features/insight/data/insight_repository.dart';
 import '../../features/insight/viewmodels/dashboard_viewmodel.dart';
 import '../../features/insight/viewmodels/room_suggestion_viewmodel.dart';
@@ -77,6 +79,14 @@ class _MainShellScreenState extends State<MainShellScreen> {
     }
   }
 
+  GroupViewModel? _maybeReadGroupVm(BuildContext context) {
+    try {
+      return Provider.of<GroupViewModel>(context, listen: false);
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
   Future<void> _openRoomSuggestions() async {
     if (!context.read<AuthViewModel>().isStudent) return;
     final viewModel = RoomSuggestionViewModel(
@@ -134,11 +144,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
         label: 'Nhóm',
         icon: Icons.groups_outlined,
         activeIcon: Icons.groups,
-        page: _ModulePlaceholderView(
-          title: 'Nhóm học tập',
-          subtitle: 'Module 3 — Nhóm và thông báo',
-          icon: Icons.groups_outlined,
-        ),
+        page: GroupListScreen(),
       ),
       _ShellTab(
         label: 'Phòng',
@@ -196,6 +202,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
             tooltip: 'Đăng xuất',
             onPressed: () {
               notificationVm?.clear();
+              _maybeReadGroupVm(context)?.clear();
               _dashboardViewModel?.clear();
               authVm.logout();
             },
@@ -315,49 +322,4 @@ class _ShellTab {
   final IconData activeIcon;
   final Widget page;
   final bool showNotificationBadge;
-}
-
-class _ModulePlaceholderView extends StatelessWidget {
-  const _ModulePlaceholderView({
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-  });
-
-  final String title;
-  final String subtitle;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Card(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, size: 48, color: colorScheme.primary),
-                const SizedBox(height: 12),
-                Text(
-                  title,
-                  style: Theme.of(context).textTheme.titleLarge,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  subtitle,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                  textAlign: TextAlign.center,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }

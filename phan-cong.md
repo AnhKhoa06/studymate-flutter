@@ -185,7 +185,7 @@ Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại
   - Kiến thức đề cương: Use ChangeNotifier to update app state
   - Xong khi: Tạo nhóm, xử lý lời mời và lưu ghi chú cập nhật trạng thái qua `notifyListeners()`.
   - Phụ thuộc: M2-02, M3-02, M3-03, M3-04
-- [ ] M3-06 | Màn hình danh sách nhóm và Form tạo nhóm
+- [x] M3-06 | Màn hình danh sách nhóm và Form tạo nhóm (xong 27/12/2026, Huy)
   - Làm gì: Hiển thị danh sách nhóm và lời mời chờ bằng `ListenableBuilder`, thêm màn hình/dialog tạo nhóm dùng `Form`, `GlobalKey<FormState>` và `TextEditingController`.
   - File chính: `lib/features/group/views/group_list_screen.dart`, `lib/features/group/views/create_group_screen.dart`
   - Kiến thức đề cương: Use ListenableBuilder to update app UI, Build a form with validation, Retrieve the value of a text field

@@ -11,6 +11,7 @@ import 'package:studymate/features/auth/viewmodels/auth_viewmodel.dart';
 import 'package:studymate/features/auth/viewmodels/theme_viewmodel.dart';
 import 'package:studymate/features/auth/views/login_screen.dart';
 import 'package:studymate/features/group/data/models/study_group.dart';
+import 'package:studymate/features/group/views/group_list_screen.dart';
 import 'package:studymate/features/insight/data/insight_repository.dart';
 import 'package:studymate/features/insight/views/dashboard_screen.dart';
 import 'package:studymate/features/insight/views/room_suggestion_screen.dart';
@@ -149,7 +150,7 @@ void main() {
 
     await tester.tap(find.text('Nhóm'));
     await tester.pump();
-    expect(find.text('Nhóm học tập'), findsOneWidget);
+    expect(find.byType(GroupListScreen), findsOneWidget);
   });
 
   testWidgets('MANAGER thấy đủ 4 tab', (tester) async {
