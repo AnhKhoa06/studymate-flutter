@@ -191,7 +191,7 @@ Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại
   - Kiến thức đề cương: Use ListenableBuilder to update app UI, Build a form with validation, Retrieve the value of a text field
   - Xong khi: Validate tên nhóm rỗng hoạt động, tạo nhóm mới hiện ngay trong danh sách trên Chrome.
   - Phụ thuộc: M1-09, M3-05
-- [ ] M3-07 | Màn hình chi tiết nhóm, thành viên và giờ rảnh chung
+- [x] M3-07 | Màn hình chi tiết nhóm, thành viên và giờ rảnh chung (xong 27/12/2026, Huy)
   - Làm gì: Truyền mã nhóm qua constructor, hiển thị thành viên (hiện email khi đã cùng nhóm), giờ rảnh chung và nút mời/xóa theo vai trò `LEADER`/`MEMBER`.
   - File chính: `lib/features/group/views/group_detail_screen.dart`
   - Kiến thức đề cương: Navigate to a new screen and back, Send data to a new screen, Layouts in Flutter

@@ -5,6 +5,7 @@ import '../../auth/viewmodels/auth_viewmodel.dart';
 import '../data/models/study_group.dart';
 import '../viewmodels/group_viewmodel.dart';
 import 'create_group_screen.dart';
+import 'group_detail_screen.dart';
 
 /// Màn hình danh sách nhóm học đã tham gia và lời mời đang chờ.
 class GroupListScreen extends StatefulWidget {
@@ -157,11 +158,10 @@ class _GroupListScreenState extends State<GroupListScreen> {
                         group: group,
                         isLeader: group.isLeader(user.id),
                         onTap: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                'Chi tiết nhóm "${group.name}" sẽ mở ở bước tiếp theo.',
-                              ),
+                          Navigator.of(context).push<void>(
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  GroupDetailScreen(groupId: group.id),
                             ),
                           );
                         },
