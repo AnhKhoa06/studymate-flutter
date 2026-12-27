@@ -2,6 +2,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/database/database_helper.dart';
+import '../../auth/data/models/user_profile.dart';
 import 'models/study_group.dart';
 
 /// Lỗi nghiệp vụ khi thao tác nhóm học và lời mời.
@@ -345,6 +346,51 @@ class GroupRepository {
       where: 'group_id = ? AND user_id = ?',
       whereArgs: [groupId, targetUserId],
     );
+  }
+
+  /// Lấy giờ rảnh theo tuần của các thành viên đã tham gia (`ACCEPTED`) trong nhóm.
+  Future<Map<String, List<AvailabilitySlot>>> getGroupMemberAvailabilities({
+    required String groupId,
+    required String requesterId,
+  }) async {
+    final group = await getGroupById(groupId, requesterId: requesterId);
+    if (group == null) {
+      throw const GroupException('Không tìm thấy nhóm học.');
+    }
+    if (!group.isAcceptedMember(requesterId)) {
+      throw const GroupException(
+        'Bạn cần tham gia nhóm để xem giờ rảnh chung.',
+      );
+    }
+
+    final acceptedIds = group.acceptedMembers.map((m) => m.userId).toList();
+    final result = <String, List<AvailabilitySlot>>{
+      for (final id in acceptedIds) id: <AvailabilitySlot>[],
+    };
+    if (acceptedIds.isEmpty) {
+      return result;
+    }
+
+    final db = await _db;
+    final placeholders = List.filled(acceptedIds.length, '?').join(', ');
+    final rows = await db.query(
+      'availabilities',
+      columns: ['user_id', 'day_of_week', 'slot'],
+      where: 'user_id IN ($placeholders)',
+      whereArgs: acceptedIds,
+      orderBy: 'day_of_week ASC, slot ASC',
+    );
+
+    for (final row in rows) {
+      final userId = row['user_id'] as String;
+      result[userId]?.add(
+        AvailabilitySlot(
+          dayOfWeek: row['day_of_week'] as int,
+          slot: row['slot'] as String,
+        ),
+      );
+    }
+    return result;
   }
 
   Future<List<GroupMember>> _loadMembersForGroup(

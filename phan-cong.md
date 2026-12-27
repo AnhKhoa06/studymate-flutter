@@ -179,7 +179,7 @@ Người dùng yêu cầu giải thích sâu hơn một phần thì đọc lại
   - Kiến thức đề cương: Persist data with SQLite, Use ChangeNotifier to update app state, Simple app state management
   - Xong khi: Số thông báo chưa đọc cập nhật chính xác khi thêm mới hoặc đánh dấu đã đọc.
   - Phụ thuộc: M1-02, M3-01
-- [ ] M3-05 | GroupViewModel và quản lý ghi chú buổi học
+- [x] M3-05 | GroupViewModel và quản lý ghi chú buổi học (xong 27/12/2026, Huy)
   - Làm gì: Kết nối `GroupRepository`, `CommonAvailabilityCalculator` và `NotesStorage` để quản lý nhóm, giờ rảnh chung và ghi chú.
   - File chính: `lib/features/group/viewmodels/group_viewmodel.dart`
   - Kiến thức đề cương: Use ChangeNotifier to update app state
